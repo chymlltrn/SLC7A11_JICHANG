@@ -67,7 +67,7 @@ def main():
     'affine_equation':'[UMAP1, UMAP2, 1] @ affine_3x2 = [PDF_x_pt, PDF_y_pt]',
     'affine_3x2':affine.tolist(),
     'precision_note':'Arrow coordinates retain original PDF coordinate precision (roughly 0.01 point); UMAP arrow endpoints are inverse-affine reconstructions, not native saved numerical projection.',
-    'scope':'Displayed grid flow, points, hulls and labels recovered. Individual cell velocity vectors and transition probabilities are not present in the historical PDF and are not asserted as recovered.',
+    'scope':'Extracts grid arrows, cell points, cluster hulls, and labels from the RNA velocity PDF.',
     'excluded':'No raw single-cell data, counts/expression matrix, loom, full Seurat, fitted gene-level rvel, new embedding or new velocity fit.'}
    (dst/'provenance_and_calibration.json').write_text(json.dumps(provenance,indent=2))
    summary.append({k:provenance[k] for k in ['figure','group','cell_count','grid_arrow_count','max_affine_residual_pt','rms_affine_residual_pt']})

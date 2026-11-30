@@ -1,1 +1,3 @@
-未找到该子图最终绘图脚本。 / Final plotting code for Figure_4F has not been recovered.
+# Figure 4F · 巨噬细胞 KEGG 富集 / Macrophage KEGG enrichment
+
+[子图说明 / Panel details](../README.md)

@@ -1,65 +1,53 @@
 # SLC7A11_JICHANG
 
-[中文](#中文) · [English](#english)
+[中文](#中文) · [English](#english) · [子图 / Panels](#子图--panels)
 
 ## 中文
 
-SLC7A11 单细胞图的公开代码库，按子图整理历史脚本、提取代码和新编重绘代码。代码已公开；绘图 Source data、结果图及完整核验材料暂保留于 [SLC7A11_JICHANG_SourceData 私有资料库](https://github.com/chymlltrn/SLC7A11_JICHANG_SourceData)，计划稍后公开，目前可由通讯作者安排编辑和审稿人授权访问。私有链接本身不授予访问权限。
+本仓库提供 SLC7A11 研究的图件代码。各子图页面列出对应的面板、输入、绘图方法和运行入口。单细胞图件使用 UMAP 坐标、细胞组成、差异基因统计、CellChat 聚合网络或 RNA velocity 矢量作为输入。图 5G、5H 从 GSE316624 的 RNA-seq 计数运行 DESeq2 差异分析，再绘制 GO 和 KEGG 富集结果。
 
-共登记 18 个子图，其中 13 个具有匹配的图级来源及重绘入口；Figure 4B、4E、4F、5G、5H 的最终来源仍有缺项。本库没有包含 Source data、结果图、单细胞原始数据或含数据的旧提交历史。
-
-先核对代码完整性；获得授权数据后，将私有资料库作为 `--data-root`：
+在仓库根目录运行以下命令。将 `/path/to/source-data` 替换为本地绘图输入目录。
 
 ```bash
-python3 scripts/verify_repository.py
-python3 scripts/reproduce_figures.py --set all --dry-run
-python3 scripts/reproduce_figures.py --set core --data-root "/absolute/path/to/SLC7A11_JICHANG_SourceData" --rscript /absolute/path/to/Rscript
-python3 scripts/reproduce_figures.py --set cellchat --data-root "/absolute/path/to/SLC7A11_JICHANG_SourceData" --rscript /absolute/path/to/Rscript
+python3 scripts/reproduce_figures.py --panel Figure_4H --data-root "/path/to/source-data"
+python3 scripts/reproduce_figures.py --set all --data-root "/path/to/source-data"
 ```
 
-`core` 需要 Python 3、R 和 ggplot2；CellChat 子图另需 CellChat 2.1.2。数据目录名称与子图目录应保持一致。也可设置环境变量 `SLC7A11_SOURCE_DATA_ROOT`。尚无数据时可检查代码和生成命令，但不能完成重绘。输出默认写入已忽略的 `validation_outputs/`。
+图 5G 和 5H 共用一个 R 脚本。将两个 GSE316624 输入文件放入 `Figure_5G_GO富集/data/`，然后运行以下命令。
 
-历史 `Original_*` 脚本保留原路径和依赖，供来源核查；`Replot_*`、CellChat recovery 和 velocity replay 是新编重绘代码。默认入口不执行上游分析或导出脚本。Figure 5B 对应 C1/T2 单一样本，并非组均值，原题目 Average 需作者核对。Velocity replay 恢复历史图形，不重新推断速度；CellChat 重绘不能补齐缺失的历史推断和筛选规则。
+```bash
+Rscript --vanilla "Figure_5G_GO富集/Code/reproduce_figure5_GH.R"
+```
+
+输入位置、依赖和输出目录详见[运行说明](REPRODUCIBILITY.md)。
 
 ## English
 
-Public code for the SLC7A11 single-cell figure panels, organized by panel into historical scripts, extraction code, and newly written redraw code. Code is public. Plot-level source data, figures, and full audit materials remain in the [private SLC7A11_JICHANG_SourceData archive](https://github.com/chymlltrn/SLC7A11_JICHANG_SourceData) for later public release. Editors and reviewers may currently obtain authorized access through the corresponding author. A private URL alone does not grant access.
+This repository contains the figure code for the SLC7A11 study. Each panel page describes its inputs, visualization method, and entry point. The single-cell panels use UMAP coordinates, cell composition, differential gene counts, aggregated CellChat networks, or RNA velocity vectors. Figures 5G and 5H use DESeq2 on GSE316624 RNA-seq counts, followed by GO and KEGG enrichment and plotting.
 
-The inventory covers 18 panels: 13 have matching plot-level sources and redraw entry points; final source materials for Figure 4B, 4E, 4F, 5G, and 5H remain incomplete. This public repository excludes source data, result figures, raw single-cell data, and the old data-bearing commit history.
+Run the Python commands above from the repository root. Replace `/path/to/source-data` with the local input directory. For Figures 5G and 5H, place the two GSE316624 files in `Figure_5G_GO富集/data/` and run the shared R script shown above. See the [run guide](REPRODUCIBILITY.md) for input paths, dependencies, and outputs.
 
-Use the commands above to verify code integrity and inspect planned commands. Once authorized data are available locally, supply the private archive root with `--data-root`, or set `SLC7A11_SOURCE_DATA_ROOT`. Retain the panel directory names. The core set requires Python 3, R, and ggplot2; CellChat panels additionally require CellChat 2.1.2. Redraws cannot run without their source data. Outputs default to ignored `validation_outputs/`.
+## 子图 / Panels
 
-`Original_*` scripts retain historical paths and dependencies for provenance. `Replot_*`, CellChat recovery, and velocity replay are newly written visualization code. The launcher does not execute upstream analysis or extraction scripts. Figure 5B matches individual C1/T2 samples, not group means; its original Average title needs author review. Velocity replay reconstructs the historical graphic without refitting velocity. CellChat redraws do not recover missing historical inference or selection rules.
+| 子图 / Panel | 内容 / Visualization |
+|---|---|
+| [Figure 4A](Figure_4A_全细胞UMAP/README.md) | 全细胞 UMAP / Whole-cell UMAP |
+| [Figure 4B](Figure_4B_细胞类型富集log2OR/README.md) | 细胞类型富集 log₂ OR / Cell-type enrichment log₂ odds ratios |
+| [Figure 4C](Figure_4C_各细胞类型差异基因数量/README.md) | 各细胞类型差异基因数量 / Differential gene counts by cell type |
+| [Figure 4D](Figure_4D_CellChat差异信号通路/README.md) | CellChat 通路信息流 / CellChat pathway information flow |
+| [Figure 4E](Figure_4E_巨噬细胞M1_M2评分/README.md) | 巨噬细胞 M1/M2 评分 / Macrophage M1/M2 scores |
+| [Figure 4F](Figure_4F_巨噬细胞KEGG/README.md) | 巨噬细胞 KEGG 富集 / Macrophage KEGG enrichment |
+| [Figure 4G](Figure_4G_CellChat通讯强度圈图/README.md) | CellChat 通讯强度圈图 / CellChat interaction strength circles |
+| [Figure 4H](Figure_4H_Tumor到Macrophage信号/README.md) | 肿瘤细胞到巨噬细胞的信号 / Tumor-to-macrophage signaling |
+| [Figure 4I](Figure_4I_Macrophage到Tumor信号/README.md) | 巨噬细胞到肿瘤细胞的信号 / Macrophage-to-tumor signaling |
+| [Figure 4J](Figure_4J_巨噬细胞亚群UMAP/README.md) | 巨噬细胞亚群 UMAP / Macrophage subtype UMAP |
+| [Figure 4K](Figure_4K_巨噬细胞RNA_velocity/README.md) | 巨噬细胞 RNA velocity / Macrophage RNA velocity |
+| [Figure 5A](Figure_5A_T细胞亚群UMAP/README.md) | T 细胞亚群 UMAP / T-cell subtype UMAP |
+| [Figure 5B](Figure_5B_T细胞亚群比例/README.md) | T 细胞亚群比例 / T-cell subtype proportions |
+| [Figure 5G](Figure_5G_GO富集/README.md) | GO 富集气泡图 / GO enrichment dot plot |
+| [Figure 5H](Figure_5H_KEGG富集/README.md) | KEGG 富集条形图 / KEGG enrichment bar plot |
+| [Figure 5I](Figure_5I_T细胞RNA_velocity/README.md) | T 细胞 RNA velocity / T-cell RNA velocity |
+| [Supplementary Figure 5A](Supplementary_Figure_5A_细胞标记基因气泡图/README.md) | 细胞标记基因气泡图 / Cell marker dot plot |
+| [Supplementary Figure 5B](Supplementary_Figure_5B_各样本细胞类型比例/README.md) | 各样本细胞类型比例 / Cell-type proportions by sample |
 
-## 子图目录 / Panel inventory
-
-| 子图 / Panel | 内容 / Description | 状态 / Status |
-|---|---|---|
-| [Figure_4A](Figure_4A_全细胞UMAP/README.md) | 全细胞UMAP / Whole-cell UMAP | 重绘代码可用；数据暂私有 / Redraw code available; data private |
-| [Figure_4B](Figure_4B_细胞类型富集log2OR/README.md) | 细胞类型富集log2OR / Cell-type enrichment (log2 odds ratio) | 缺失 / Unavailable |
-| [Figure_4C](Figure_4C_各细胞类型差异基因数量/README.md) | 各细胞类型差异基因数量 / Differentially expressed gene counts | 重绘代码可用；数据暂私有 / Redraw code available; data private |
-| [Figure_4D](Figure_4D_CellChat差异信号通路/README.md) | CellChat差异信号通路 / CellChat pathway comparison | 重绘代码可用；数据暂私有 / Redraw code available; data private |
-| [Figure_4E](Figure_4E_巨噬细胞M1_M2评分/README.md) | 巨噬细胞M1_M2评分 / Macrophage M1/M2 scores | 缺失 / Unavailable |
-| [Figure_4F](Figure_4F_巨噬细胞KEGG/README.md) | 巨噬细胞KEGG / Macrophage KEGG enrichment | 缺失 / Unavailable |
-| [Figure_4G](Figure_4G_CellChat通讯强度圈图/README.md) | CellChat通讯强度圈图 / CellChat interaction-strength circles | 重绘代码可用；数据暂私有 / Redraw code available; data private |
-| [Figure_4H](Figure_4H_Tumor到Macrophage信号/README.md) | Tumor到Macrophage信号 / Tumor-to-macrophage signaling | 重绘代码可用；数据暂私有 / Redraw code available; data private |
-| [Figure_4I](Figure_4I_Macrophage到Tumor信号/README.md) | Macrophage到Tumor信号 / Macrophage-to-tumor signaling | 重绘代码可用；数据暂私有 / Redraw code available; data private |
-| [Figure_4J](Figure_4J_巨噬细胞亚群UMAP/README.md) | 巨噬细胞亚群UMAP / Macrophage-subtype UMAP | 重绘代码可用；数据暂私有 / Redraw code available; data private |
-| [Figure_4K](Figure_4K_巨噬细胞RNA_velocity/README.md) | 巨噬细胞RNA_velocity / Macrophage RNA velocity | 重绘代码可用；数据暂私有 / Redraw code available; data private |
-| [Figure_5A](Figure_5A_T细胞亚群UMAP/README.md) | T细胞亚群UMAP / T-cell-subtype UMAP | 重绘代码可用；数据暂私有 / Redraw code available; data private |
-| [Figure_5B](Figure_5B_T细胞亚群比例/README.md) | T细胞亚群比例 / T-cell-subtype proportions | 重绘代码可用；数据暂私有 / Redraw code available; data private |
-| [Figure_5G](Figure_5G_GO富集/README.md) | GO富集 / GO enrichment | 缺失 / Unavailable |
-| [Figure_5H](Figure_5H_KEGG富集/README.md) | KEGG富集 / KEGG enrichment | 缺失 / Unavailable |
-| [Figure_5I](Figure_5I_T细胞RNA_velocity/README.md) | T细胞RNA_velocity / T-cell RNA velocity | 重绘代码可用；数据暂私有 / Redraw code available; data private |
-| [Supplementary_Figure_5A](Supplementary_Figure_5A_细胞标记基因气泡图/README.md) | 细胞标记基因气泡图 / Cell-marker dot plot | 重绘代码可用；数据暂私有 / Redraw code available; data private |
-| [Supplementary_Figure_5B](Supplementary_Figure_5B_各样本细胞类型比例/README.md) | 各样本细胞类型比例 / Per-sample cell-type proportions | 重绘代码可用；数据暂私有 / Redraw code available; data private |
-
-## 进一步说明 / Further documentation
-
-- [重绘方法、环境和限制 / Reproducibility, environment, and limits](REPRODUCIBILITY.md)
-- [数据和代码可用性 / Data and code availability](DATA_AVAILABILITY.md)
-- [代码来源与修改记录 / Code provenance and modifications](CODE_PROVENANCE.tsv)
-
-`FILE_MANIFEST.tsv` 仅记录本公开库文件的 SHA256；不能证明数据完整或上游分析已复现。 / `FILE_MANIFEST.tsv` records SHA256 hashes of public code files; it does not establish data completeness or upstream-analysis reproducibility.
-
-历史脚本及方法参数保留原样，注释保留原文；导航、用法、子图说明与限制均提供中英对照。 / Historical scripts and method parameters retain their original wording; navigation, usage, panel notes, and limitations are bilingual.
+[数据位置 / Input data](DATA_AVAILABILITY.md) · [运行说明 / Run guide](REPRODUCIBILITY.md)

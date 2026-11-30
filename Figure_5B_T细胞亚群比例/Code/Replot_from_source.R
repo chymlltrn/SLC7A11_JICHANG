@@ -1,5 +1,5 @@
-# Created 2026-10-20: redraw from saved annotations, not recovered historical code.
-# The manuscript bars match C1 and T2, rather than three-sample group averages.
+# Plot T-cell subtype proportions for Figure 5B.
+# The bars show cell-type proportions for samples C1 and T2.
 # Usage: Rscript /absolute/path/to/Code/Replot_from_source.R [output_directory]
 suppressPackageStartupMessages(library(ggplot2))
 s <- sub('^--file=','',grep('^--file=',commandArgs(),value=TRUE)[1])

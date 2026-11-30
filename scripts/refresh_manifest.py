@@ -20,7 +20,7 @@ def main():
         writer=csv.writer(handle,delimiter='\t')
         writer.writerow(['relative_path','bytes','sha256'])
         for path in package_files():
-            writer.writerow([str(path.relative_to(ROOT)),path.stat().st_size,hashlib.sha256(path.read_bytes()).hexdigest()])
+            writer.writerow([path.relative_to(ROOT).as_posix(),path.stat().st_size,hashlib.sha256(path.read_bytes()).hexdigest()])
     print('Recorded',TARGET)
 
 

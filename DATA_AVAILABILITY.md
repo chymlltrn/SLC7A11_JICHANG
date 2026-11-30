@@ -1,15 +1,11 @@
-# 数据与代码可用性 / Data and code availability
+# 输入数据 / Input data
 
 ## 中文
 
-与已恢复的单细胞图对应的分析及可视化代码已公开于 GitHub：[SLC7A11_JICHANG](https://github.com/chymlltrn/SLC7A11_JICHANG)。目前已恢复的图级 Source data 保存在 [SLC7A11_JICHANG_SourceData](https://github.com/chymlltrn/SLC7A11_JICHANG_SourceData) 私有资料库中，计划于后续阶段公开；在此之前，编辑和审稿人可通过通讯作者申请授权访问。各子图说明记录了材料来源、覆盖范围及尚未解决的数据缺项。
+- 单细胞面板使用 [SLC7A11_JICHANG_SourceData](https://github.com/chymlltrn/SLC7A11_JICHANG_SourceData) 中的绘图输入。获得授权后，将本地资料库目录传给 `--data-root`。各面板的输入文件列在[子图说明](README.md#子图--panels)中。
+- 图 5G 和 5H 使用 [GSE316624](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE316624) 的表达表和样本表。请将两个输入文件放入 `Figure_5G_GO富集/data/`。文件名和命令见[运行说明](REPRODUCIBILITY.md#图-5g5h--figures-5g-and-5h)。
 
-## English — manuscript wording
+## English
 
-Analysis and visualization code associated with the recovered single-cell figure panels is publicly available in the GitHub repository [SLC7A11_JICHANG](https://github.com/chymlltrn/SLC7A11_JICHANG). The currently recovered plot-level source data are retained in the private [SLC7A11_JICHANG_SourceData](https://github.com/chymlltrn/SLC7A11_JICHANG_SourceData) repository and will be made public at a later stage. Until then, authorized access for editors and reviewers can be arranged through the corresponding author. Panel-level documentation records the provenance and coverage of the available materials, including unresolved source-data gaps.
-
-## 作者须知 / Author notes
-
-以上仅覆盖已找回的图级资料；Figure 4B、4E、4F、5G、5H 尚有缺项，不可声称所有数据和历史代码均已恢复。原始单细胞测序数据不在本次整理范围，若期刊要求，需另外补充真实数据登记号。 / This statement covers recovered figure-level materials only. Figure 4B, 4E, 4F, 5G, and 5H remain incomplete; do not claim that all data or historical code were recovered. Raw single-cell sequencing data are outside this package; supply genuine accession information separately if required by the journal.
-
-尚未指定 Source data 公开日期，当前没有自动定时公开任务。私有资料库链接本身不能匿名访问，也未发送审稿邀请。 / No source-data release date has been specified and no automatic release is scheduled. The private archive is not anonymously accessible, and no reviewer invitations have been sent.
+- The single-cell panels use plot inputs from [SLC7A11_JICHANG_SourceData](https://github.com/chymlltrn/SLC7A11_JICHANG_SourceData). Supply the authorized local copy as `--data-root`. The [panel pages](README.md#子图--panels) list their input files.
+- Figures 5G and 5H use the expression and sample tables from [GSE316624](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE316624). Place both inputs in `Figure_5G_GO富集/data/`. See the [run guide](REPRODUCIBILITY.md#图-5g5h--figures-5g-and-5h) for file names and the command.

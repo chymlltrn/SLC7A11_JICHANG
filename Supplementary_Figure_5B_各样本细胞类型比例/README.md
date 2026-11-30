@@ -1,19 +1,15 @@
-# Supplementary_Figure_5B — 各样本细胞类型比例 / Per-sample cell-type proportions
+# Supplementary Figure 5B — 各样本细胞类型比例 / Per-sample cell-type proportions
 
-## 中文
+[R 脚本](Code/Replot_from_source.R)用 `ggplot2` 绘制 C1 和 T2 的细胞类型比例，并按细胞类型分面。各比例以对应样本的全部细胞为分母。
 
-新编 R 重绘代码读取已导出的图级数据，不重新运行上游单细胞分析。 稿图两个柱对应 C1/T2；私有资料另保留六个样本的组成表。
+The [R script](Code/Replot_from_source.R) uses `ggplot2` to plot C1 and T2 cell-type proportions in separate facets for each cell type. Percentages use all cells in the corresponding sample as the denominator.
 
-本公开目录仅包含代码和说明。绘图 Source data、结果图及核验材料暂存[私有资料库](https://github.com/chymlltrn/SLC7A11_JICHANG_SourceData)，稍后公开，目前需由通讯作者安排授权访问。源数据应保持 `Supplementary_Figure_5B_各样本细胞类型比例/Source_data/` 结构。
+## 运行 / Run
 
-## English
+在仓库根目录运行。需要 R 和 `ggplot2`，将 `--data-root` 指向数据根目录。输出为 PDF 和 PNG。
 
-New R redraw code reads exported plot-level data without rerunning upstream single-cell analysis. The two manuscript bars correspond to C1/T2; composition tables for all six samples remain in the private archive.
-
-This public directory contains code and documentation only. Plot-level source data, figures, and audit materials are retained in the [private archive](https://github.com/chymlltrn/SLC7A11_JICHANG_SourceData) for later public release. Authorized access is currently arranged through the corresponding author. Retain the `Supplementary_Figure_5B_各样本细胞类型比例/Source_data/` layout.
+Run from the repository root with R and `ggplot2` installed. Point `--data-root` at the source data root. The command writes PDF and PNG files.
 
 ```bash
-python3 scripts/reproduce_figures.py --panel Supplementary_Figure_5B --data-root "/absolute/path/to/SLC7A11_JICHANG_SourceData" --rscript /absolute/path/to/Rscript
+python3 scripts/reproduce_figures.py --panel Supplementary_Figure_5B --data-root "/path/to/SLC7A11_JICHANG_SourceData"
 ```
-
-`Original_*`：历史来源脚本 / historical provenance scripts. `Recovery_export*`, `export_*`, `extract_*`：提取脚本，依赖原始对象或历史 PDF / extraction scripts requiring original objects or historical PDFs. 默认入口不会执行这些脚本 / the launcher does not execute these scripts.

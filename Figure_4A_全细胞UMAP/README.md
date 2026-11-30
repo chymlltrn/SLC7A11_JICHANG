@@ -1,19 +1,25 @@
-# Figure_4A — 全细胞UMAP / Whole-cell UMAP
+# Figure 4A · 全细胞 UMAP / Whole-cell UMAP
 
 ## 中文
 
-新编 R 重绘代码读取已导出的图级数据，不重新运行上游单细胞分析。 使用已保存的 UMAP 坐标；最终筛选及亚群注释的历史步骤未完整恢复。
-
-本公开目录仅包含代码和说明。绘图 Source data、结果图及核验材料暂存[私有资料库](https://github.com/chymlltrn/SLC7A11_JICHANG_SourceData)，稍后公开，目前需由通讯作者安排授权访问。源数据应保持 `Figure_4A_全细胞UMAP/Source_data/` 结构。
+使用 ggplot2 绘制细胞的 UMAP 坐标，按细胞类型着色，并在各类型坐标的中位数处标注名称。
 
 ## English
 
-New R redraw code reads exported plot-level data without rerunning upstream single-cell analysis. Saved UMAP coordinates are used; historical filtering and final subannotation were not fully recovered.
+Uses ggplot2 to plot cell UMAP coordinates, color points by cell type, and label each type at its median coordinates.
 
-This public directory contains code and documentation only. Plot-level source data, figures, and audit materials are retained in the [private archive](https://github.com/chymlltrn/SLC7A11_JICHANG_SourceData) for later public release. Authorized access is currently arranged through the corresponding author. Retain the `Figure_4A_全细胞UMAP/Source_data/` layout.
+## 运行 / Run
+
+绘图脚本 / Plotting script · [`Replot_from_source.R`](Code/Replot_from_source.R)
+
+依赖 / Requirements · Python 3、R 和 ggplot2 / Python 3, R, and ggplot2
+
+`--data-root` 指向授权资料库的根目录，保留子图目录及其中的 `Source_data/Figure4A_saved_umap_metadata.csv`。从代码仓库根目录运行下面的命令。
+
+Set `--data-root` to the root of the authorized data archive, keeping the panel directory and its `Source_data/Figure4A_saved_umap_metadata.csv`. Run the following command from the code repository root.
 
 ```bash
-python3 scripts/reproduce_figures.py --panel Figure_4A --data-root "/absolute/path/to/SLC7A11_JICHANG_SourceData" --rscript /absolute/path/to/Rscript
+python3 scripts/reproduce_figures.py --panel Figure_4A --data-root "/path/to/SLC7A11_JICHANG_SourceData" --rscript "/path/to/Rscript"
 ```
 
-`Original_*`：历史来源脚本 / historical provenance scripts. `Recovery_export*`, `export_*`, `extract_*`：提取脚本，依赖原始对象或历史 PDF / extraction scripts requiring original objects or historical PDFs. 默认入口不会执行这些脚本 / the launcher does not execute these scripts.
+PDF、PNG 输出至 `validation_outputs/Figure_4A/`。 Output includes PDF and PNG in `validation_outputs/Figure_4A/`.

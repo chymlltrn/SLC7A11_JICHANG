@@ -1,4 +1,4 @@
-# New recovery wrapper; historical plotting code was not recovered.
+# Run the CellChat plotting workflow for Figure 4G.
 s <- sub('^--file=','',grep('^--file=',commandArgs(),value=TRUE)[1])
 panel_dir <- dirname(dirname(normalizePath(s)))
 # 外部 Source data 根目录；保留私有资料库的子图目录结构。

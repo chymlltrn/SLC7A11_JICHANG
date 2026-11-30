@@ -1,30 +1,30 @@
-# 重绘与可复现性 / Reproducibility
+# 运行说明 / Run guide
 
-## 中文
+## 子图启动器 / Panel launcher
 
-公开库的独立检查：`python3 scripts/verify_repository.py`。该检查验证代码清单、哈希、Python 语法、子图配置和禁入数据文件，不读取私有数据，也不声称完成科学结果复现。
+从仓库根目录运行。`--panel` 可指定一个或多个子图。`core` 运行 UMAP、差异基因计数、细胞组成、标记基因和 RNA velocity 图。`cellchat` 运行图 4D、4G、4H 和 4I。`all` 运行这两组。
 
-获得授权的私有资料库后，在公开代码库根目录运行以下命令（路径有空格时加引号）。从其他工作目录启动时，使用 `scripts/reproduce_figures.py` 的绝对路径：
+Run from the repository root. Repeat `--panel` to select multiple panels. The `core` set draws UMAP, differential gene count, cell composition, marker gene, and RNA velocity panels. The `cellchat` set draws Figures 4D, 4G, 4H, and 4I. The `all` set runs both groups.
 
 ```bash
-python3 scripts/reproduce_figures.py --set core --data-root "/absolute/path/to/SLC7A11_JICHANG_SourceData" --rscript /absolute/path/to/Rscript --out "/absolute/path/to/output"
-python3 scripts/reproduce_figures.py --set cellchat --data-root "/absolute/path/to/SLC7A11_JICHANG_SourceData" --rscript /absolute/path/to/Rscript --out "/absolute/path/to/output"
-python3 scripts/reproduce_figures.py --panel Figure_5B --data-root "/absolute/path/to/SLC7A11_JICHANG_SourceData" --rscript /absolute/path/to/Rscript
+python3 scripts/reproduce_figures.py --panel Figure_4H --data-root "/path/to/source-data"
+python3 scripts/reproduce_figures.py --set core --data-root "/path/to/source-data"
+python3 scripts/reproduce_figures.py --set cellchat --data-root "/path/to/source-data"
 python3 scripts/reproduce_figures.py --set all --dry-run
 ```
 
-也可用 `SLC7A11_SOURCE_DATA_ROOT` 环境变量指定私有资料库根目录；各子图仍使用 `<子图目录>/Source_data/`。直接运行 `Replot_*.R` 时也应设置该环境变量。`--dry-run` 不读取数据、不要求 R 已安装。实际重绘会先检查输入是否齐全，再执行并写入 stdout、stderr 和 `run_status.json`；失败返回非零状态。
+启动器需要 Python 3。R 图使用 R 和 ggplot2，CellChat 图还需要 CellChat 2.1.2；RNA velocity 矢量图使用 Python 标准库。通过 `--data-root` 或 `SLC7A11_SOURCE_DATA_ROOT` 指定输入根目录，在该目录下保留各面板的 `<子图目录>/Source_data/` 结构。通过 `--rscript` 指定 Rscript 路径，通过 `--out` 指定输出目录。默认输出为 `validation_outputs/`，内含子图文件、运行日志及 `run_status.json`。`--dry-run` 显示命令。
 
-已测试环境：核心 R 重绘为 R 4.6.0、ggplot2 4.0.3（macOS）；CellChat 为 R 4.5.1、CellChat 2.1.2、ggplot2（Linux）；velocity 矢量重放仅需 Python 3 标准库。可选提取脚本另依赖 Seurat 或 PyMuPDF/NumPy/pandas；默认重绘不执行提取。未提供完整历史环境锁定文件，不自动安装依赖。
+The launcher requires Python 3. R plots use R and ggplot2, and the CellChat panels also require CellChat 2.1.2. RNA velocity vector rendering uses the Python standard library. Set the input root with `--data-root` or `SLC7A11_SOURCE_DATA_ROOT` and keep the `<panel-directory>/Source_data/` layout. Use `--rscript` to choose the Rscript executable and `--out` to choose an output directory. The default `validation_outputs/` directory contains panel files, run logs, and `run_status.json`. Use `--dry-run` to display commands.
 
-7 个 R 入口和 2 个 velocity 子图构成 core（两组 velocity 分别执行），4 个子图构成 CellChat。5 个缺失子图被明确拒绝，不生成推测结果。Figure 4C 只有 DEG 数量汇总；Figure 5B 为 C1/T2 单一样本组成，不是组均值。UMAP 使用已保存坐标，历史筛选及最终注释流程未完全恢复；velocity 重放不拟合模型；CellChat 的历史筛选/样式缺口仍在。重绘的字体、颜色、点大小及布局可与稿图不同。
+## 图 5G、5H / Figures 5G and 5H
 
-## English
+将 [GSE316624](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE316624) 的 `GSE316624_series_matrix.txt.gz` 和 `GSE316624_transcripts_fpkm.txt.gz` 放到 `Figure_5G_GO富集/data/`。使用支持 Cairo 的 R，并安装 Bioconductor 的 DESeq2。脚本运行 CD4 和 CD8 的 DESeq2 处理组与对照组比较，绘制图 5G 的 GO 气泡图和图 5H 的 CD4 KEGG 条形图。
 
-Run `python3 scripts/verify_repository.py` for a data-independent check of the public file inventory, hashes, Python syntax, panel configuration, and exclusion of data files. This does not read private data or establish scientific reproducibility.
+Place `GSE316624_series_matrix.txt.gz` and `GSE316624_transcripts_fpkm.txt.gz` from [GSE316624](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE316624) in `Figure_5G_GO富集/data/`. Use R with Cairo support and install Bioconductor DESeq2. The script runs treatment-versus-control DESeq2 comparisons for CD4 and CD8, then draws the Figure 5G GO dot plot and the Figure 5H CD4 KEGG bar plot.
 
-After obtaining an authorized copy of the private archive, run the commands above from the public code repository root. From another working directory, use the absolute path to `scripts/reproduce_figures.py`. Quote paths containing spaces. `--data-root` or `SLC7A11_SOURCE_DATA_ROOT` points to the private archive root, preserving `<panel-directory>/Source_data/`. Set that environment variable when invoking a `Replot_*.R` script directly. `--dry-run` needs neither data nor R. Actual redraws preflight input files, then record stdout, stderr, and `run_status.json`; failures return a nonzero status.
+```bash
+Rscript --vanilla "Figure_5G_GO富集/Code/reproduce_figure5_GH.R"
+```
 
-Tested environments: core R redraws use R 4.6.0 and ggplot2 4.0.3 on macOS; CellChat uses R 4.5.1, CellChat 2.1.2, and ggplot2 on Linux; velocity vector replay uses only the Python 3 standard library. Optional extraction scripts require Seurat or PyMuPDF/NumPy/pandas and are not run by the launcher. No complete historical lockfile is claimed; dependencies are not installed automatically.
-
-The core set comprises seven R entry points and two velocity panels (two group commands per velocity panel); four panels form the CellChat set. Five incomplete panels are explicitly rejected. Figure 4C contains DEG-count summaries only. Figure 5B uses individual C1/T2 samples rather than group means. UMAP uses saved coordinates; historical filtering and final annotation were not fully recovered. Velocity replay does not refit a model, and CellChat historical selection/style gaps remain. Redrawn fonts, colors, point sizes, and layout may differ from the manuscript.
+统计表、PDF 和 PNG 写入 `Figure_5G_GO富集/Code/output/from_counts/`。 / Tables, PDFs, and PNGs are written to `Figure_5G_GO富集/Code/output/from_counts/`.

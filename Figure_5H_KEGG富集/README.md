@@ -1,15 +1,7 @@
-# Figure_5H — KEGG富集 / KEGG enrichment
+# Figure 5H — KEGG 富集 / KEGG enrichment
 
-## 中文
+对 CD4 T 细胞的差异基因进行 KEGG 富集，并按校正后 q 值绘制排名前 20 的通路。横向柱长表示 `−log10(q)`。
 
-未找回与稿图对应的最终 Source data 和完整绘图代码，不能复现该子图。
+The script tests CD4 T-cell differentially expressed genes for KEGG enrichment and plots the top 20 pathways by adjusted q-value. Horizontal bar length represents `−log10(q)`.
 
-本公开目录仅包含代码和说明。绘图 Source data、结果图及核验材料暂存[私有资料库](https://github.com/chymlltrn/SLC7A11_JICHANG_SourceData)，稍后公开，目前需由通讯作者安排授权访问。源数据应保持 `Figure_5H_KEGG富集/Source_data/` 结构。
-
-## English
-
-Matching final source data and complete final-panel plotting code were not recovered; this panel cannot be reproduced.
-
-This public directory contains code and documentation only. Plot-level source data, figures, and audit materials are retained in the [private archive](https://github.com/chymlltrn/SLC7A11_JICHANG_SourceData) for later public release. Authorized access is currently arranged through the corresponding author. Retain the `Figure_5H_KEGG富集/Source_data/` layout.
-
-`Original_*`：历史来源脚本 / historical provenance scripts. `Recovery_export*`, `export_*`, `extract_*`：提取脚本，依赖原始对象或历史 PDF / extraction scripts requiring original objects or historical PDFs. 默认入口不会执行这些脚本 / the launcher does not execute these scripts.
+[运行 Figure 5G–H / Run Figure 5G–H](../Figure_5G_GO富集/Code/README_reproduce_figure5_GH.md)

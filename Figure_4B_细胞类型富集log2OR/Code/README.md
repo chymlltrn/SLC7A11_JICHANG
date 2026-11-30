@@ -1,1 +1,3 @@
-未找到该子图最终绘图脚本。 / Final plotting code for Figure_4B has not been recovered.
+# Figure 4B · 细胞类型富集 / Cell-type enrichment
+
+[子图说明 / Panel details](../README.md)

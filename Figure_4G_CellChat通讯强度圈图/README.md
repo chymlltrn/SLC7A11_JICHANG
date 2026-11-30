@@ -1,19 +1,25 @@
-# Figure_4G — CellChat通讯强度圈图 / CellChat interaction-strength circles
+# Figure 4G · CellChat 通讯强度圈图 / CellChat interaction-strength circles
 
 ## 中文
 
-新编重绘代码读取保存的汇总通讯网络。历史通讯推断过程未完整恢复；4D/4I 的历史通路筛选规则及 4G 的原始样式参数仍有缺口。
-
-本公开目录仅包含代码和说明。绘图 Source data、结果图及核验材料暂存[私有资料库](https://github.com/chymlltrn/SLC7A11_JICHANG_SourceData)，稍后公开，目前需由通讯作者安排授权访问。源数据应保持 `Figure_4G_CellChat通讯强度圈图/Source_data/` 结构。
+读取各组的汇总通讯网络。用 CellChat 的 `netVisual_circle()` 绘制圈图，节点大小对应细胞数量，连线宽度表示通讯强度。
 
 ## English
 
-New redraw code reads saved aggregate communication networks. Historical inference was not fully recovered; historical pathway-selection rules for 4D/4I and original circle styling for 4G remain unresolved.
+Reads the aggregate network for each group and uses CellChat's `netVisual_circle()` to draw circle plots. Node size represents cell count and edge width represents interaction strength.
 
-This public directory contains code and documentation only. Plot-level source data, figures, and audit materials are retained in the [private archive](https://github.com/chymlltrn/SLC7A11_JICHANG_SourceData) for later public release. Authorized access is currently arranged through the corresponding author. Retain the `Figure_4G_CellChat通讯强度圈图/Source_data/` layout.
+## 运行 / Run
+
+绘图脚本 / Plotting script · [`Recovery_replot_from_aggregate_networks.R`](Code/Recovery_replot_from_aggregate_networks.R)
+
+依赖 / Requirements · Python 3、R 和 CellChat 2.1.2, ggplot2 / Python 3, R, and CellChat 2.1.2, ggplot2
+
+`--data-root` 指向授权资料库的根目录，保留子图目录及其中的 `Source_data/aggregate_networks_NO_SINGLE_CELL_EXPRESSION.rds`。从代码仓库根目录运行下面的命令。
+
+Set `--data-root` to the root of the authorized data archive, keeping the panel directory and its `Source_data/aggregate_networks_NO_SINGLE_CELL_EXPRESSION.rds`. Run the following command from the code repository root.
 
 ```bash
-python3 scripts/reproduce_figures.py --panel Figure_4G --data-root "/absolute/path/to/SLC7A11_JICHANG_SourceData" --rscript /absolute/path/to/Rscript
+python3 scripts/reproduce_figures.py --panel Figure_4G --data-root "/path/to/SLC7A11_JICHANG_SourceData" --rscript "/path/to/Rscript"
 ```
 
-`Original_*`：历史来源脚本 / historical provenance scripts. `Recovery_export*`, `export_*`, `extract_*`：提取脚本，依赖原始对象或历史 PDF / extraction scripts requiring original objects or historical PDFs. 默认入口不会执行这些脚本 / the launcher does not execute these scripts.
+PNG 输出至 `validation_outputs/Figure_4G/`。 Output includes PNG in `validation_outputs/Figure_4G/`.

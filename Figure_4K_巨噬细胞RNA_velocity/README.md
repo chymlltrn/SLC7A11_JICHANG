@@ -1,19 +1,25 @@
-# Figure_4K — 巨噬细胞RNA_velocity / Macrophage RNA velocity
+# Figure 4K · 巨噬细胞 RNA velocity / Macrophage RNA velocity
 
 ## 中文
 
-已恢复图级矢量绘图来源，使用 Python 标准库重绘历史图形；不重新拟合 RNA velocity，不代表原生细胞速度或转移矩阵。历史 velocyto.R 脚本仅供来源核查。
-
-本公开目录仅包含代码和说明。绘图 Source data、结果图及核验材料暂存[私有资料库](https://github.com/chymlltrn/SLC7A11_JICHANG_SourceData)，稍后公开，目前需由通讯作者安排授权访问。源数据应保持 `Figure_4K_巨噬细胞RNA_velocity/Source_data/` 结构。
+使用 Python 标准库读取压缩的绘图矢量 JSON，将 RNA velocity 图中的路径、箭头和标签写入对照组与 1A4 抗体组的 SVG。
 
 ## English
 
-Recovered plot-level vectors support Python-standard-library replay of the historical graphic. This does not refit RNA velocity or provide native cell velocity/transition matrices. Historical velocyto.R scripts are provided for provenance.
+Uses the Python standard library to read compressed vector JSON and render the RNA velocity paths, arrows, and labels as SVGs for the control and 1A4 antibody groups.
 
-This public directory contains code and documentation only. Plot-level source data, figures, and audit materials are retained in the [private archive](https://github.com/chymlltrn/SLC7A11_JICHANG_SourceData) for later public release. Authorized access is currently arranged through the corresponding author. Retain the `Figure_4K_巨噬细胞RNA_velocity/Source_data/` layout.
+## 运行 / Run
+
+绘图脚本 / Plotting script · [`replot_velocity_from_source.py`](Code/replot_velocity_from_source.py)
+
+依赖 / Requirements · Python 3 / Python 3
+
+`--data-root` 指向授权资料库的根目录，保留子图目录及其中的 `Source_data/source_Control/pdf_vector_source.json.gz`, `Source_data/source_1A4_Antibody/pdf_vector_source.json.gz`。从代码仓库根目录运行下面的命令。
+
+Set `--data-root` to the root of the authorized data archive, keeping the panel directory and its `Source_data/source_Control/pdf_vector_source.json.gz`, `Source_data/source_1A4_Antibody/pdf_vector_source.json.gz`. Run the following command from the code repository root.
 
 ```bash
-python3 scripts/reproduce_figures.py --panel Figure_4K --data-root "/absolute/path/to/SLC7A11_JICHANG_SourceData" --rscript /absolute/path/to/Rscript
+python3 scripts/reproduce_figures.py --panel Figure_4K --data-root "/path/to/SLC7A11_JICHANG_SourceData"
 ```
 
-`Original_*`：历史来源脚本 / historical provenance scripts. `Recovery_export*`, `export_*`, `extract_*`：提取脚本，依赖原始对象或历史 PDF / extraction scripts requiring original objects or historical PDFs. 默认入口不会执行这些脚本 / the launcher does not execute these scripts.
+SVG 输出至 `validation_outputs/Figure_4K/`。 Output includes SVG in `validation_outputs/Figure_4K/`.

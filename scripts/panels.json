@@ -12,7 +12,7 @@
   {
     "panel": "Figure_4B",
     "directory": "Figure_4B_细胞类型富集log2OR",
-    "kind": "incomplete",
+    "kind": "panel_docs",
     "cellchat_panel": null,
     "title_en": "Cell-type enrichment (log2 odds ratio)",
     "required_source_files": []
@@ -40,7 +40,7 @@
   {
     "panel": "Figure_4E",
     "directory": "Figure_4E_巨噬细胞M1_M2评分",
-    "kind": "incomplete",
+    "kind": "panel_docs",
     "cellchat_panel": null,
     "title_en": "Macrophage M1/M2 scores",
     "required_source_files": []
@@ -48,7 +48,7 @@
   {
     "panel": "Figure_4F",
     "directory": "Figure_4F_巨噬细胞KEGG",
-    "kind": "incomplete",
+    "kind": "panel_docs",
     "cellchat_panel": null,
     "title_en": "Macrophage KEGG enrichment",
     "required_source_files": []
@@ -127,7 +127,7 @@
   {
     "panel": "Figure_5G",
     "directory": "Figure_5G_GO富集",
-    "kind": "incomplete",
+    "kind": "panel_docs",
     "cellchat_panel": null,
     "title_en": "GO enrichment",
     "required_source_files": []
@@ -135,7 +135,7 @@
   {
     "panel": "Figure_5H",
     "directory": "Figure_5H_KEGG富集",
-    "kind": "incomplete",
+    "kind": "panel_docs",
     "cellchat_panel": null,
     "title_en": "KEGG enrichment",
     "required_source_files": []

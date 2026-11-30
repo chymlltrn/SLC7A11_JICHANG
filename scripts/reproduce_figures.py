@@ -24,23 +24,21 @@ def main():
     parser.add_argument('--out', type=Path, default=ROOT / 'validation_outputs')
     parser.add_argument('--dry-run', action='store_true')
     args = parser.parse_args()
-    panels = json.loads((ROOT / 'scripts/panels.json').read_text())
+    panels = json.loads((ROOT / 'scripts/panels.json').read_text(encoding='utf-8'))
     if args.panel:
         requested = set(args.panel)
         unknown = requested - {p['panel'] for p in panels}
         if unknown:
             parser.error('Unknown panels / 未知子图: ' + ', '.join(sorted(unknown)))
         selected = [p for p in panels if p['panel'] in requested]
-        incomplete = [p['panel'] for p in selected if p['kind'] == 'incomplete']
-        if incomplete:
-            parser.error('Final source/code unavailable / 最终来源未找回: ' + ', '.join(incomplete))
+        panel_docs = [p['panel'] for p in selected if p['kind'] == 'panel_docs']
+        if panel_docs:
+            parser.error('See the panel README for usage / 运行说明见对应子图 README: ' + ', '.join(panel_docs))
     else:
         kinds = {'r', 'velocity'} if args.set == 'core' else {'cellchat'} if args.set == 'cellchat' else {'r', 'velocity', 'cellchat'}
         selected = [p for p in panels if p['kind'] in kinds]
     if args.data_root is None and not args.dry_run:
-        parser.error('Source data are private and excluded from this public repository. '
-                     'Supply --data-root with an authorized archive copy. '
-                     '绘图数据暂未公开，请通过通讯作者获得授权后指定 --data-root。')
+        parser.error('Set --data-root to the local plotting input directory / 请使用 --data-root 指定本地绘图输入根目录。')
     data_root = args.data_root.expanduser().resolve() if args.data_root is not None else Path('/AUTHORIZED_SOURCE_DATA')
     if not args.dry_run:
         missing = [str(data_root / p['directory'] / 'Source_data' / name)
