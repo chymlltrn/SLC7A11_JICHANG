@@ -230,11 +230,28 @@ plot_kegg <- function(rows) {
 }
 
 export_panel <- function(stem, rows, plot, width = 7.35, height = 5.3) {
-  grDevices::cairo_pdf(paste0(stem, ".pdf"), width = width, height = height, bg = "white")
-  tryCatch(plot(rows), finally = grDevices::dev.off())
-  grDevices::png(paste0(stem, ".png"), width = width, height = height, units = "in",
-                 res = 300, type = "cairo", bg = "white")
-  tryCatch(plot(rows), finally = grDevices::dev.off())
+  # Quartz is part of the native macOS R build. A compiled-in Cairo flag
+  # can be TRUE even when its runtime libraries cannot be loaded.
+  quartz <- identical(Sys.info()[["sysname"]], "Darwin") && capabilities("aqua")
+  for (format in c("pdf", "png")) {
+    destination <- paste0(stem, ".", format)
+    path <- tempfile(tmpdir = dirname(destination), fileext = paste0(".", format))
+    on.exit(unlink(path), add = TRUE)
+    previous <- grDevices::dev.cur()
+    if (format == "pdf" && quartz) {
+      grDevices::quartz(type = "pdf", file = path, width = width, height = height, bg = "white")
+    } else if (format == "pdf") {
+      grDevices::cairo_pdf(path, width = width, height = height, bg = "white")
+    } else {
+      grDevices::png(path, width = width, height = height, units = "in", res = 300,
+                     type = if (quartz) "quartz" else "cairo", bg = "white")
+    }
+    if (grDevices::dev.cur() == previous) stop("Cannot open ", format, " graphics device")
+    tryCatch(plot(rows), finally = grDevices::dev.off())
+    if (!file.exists(path) || file.size(path) == 0 || !file.rename(path, destination)) {
+      stop("Unable to write ", destination)
+    }
+  }
 }
 
 write_tsv <- function(rows, path) {
@@ -245,7 +262,6 @@ write_tsv <- function(rows, path) {
 run_figure5 <- function(code_dir, out_dir = file.path(code_dir, "output", "from_counts")) {
   code_dir <- normalizePath(code_dir, winslash = "/", mustWork = TRUE)
   data_dir <- file.path(dirname(code_dir), "data")
-  if (!capabilities("cairo")) stop("This script needs an R build with Cairo graphics.")
   if (!requireNamespace("DESeq2", quietly = TRUE)) {
     stop("The analysis needs Bioconductor's DESeq2 package. See README.md.")
   }

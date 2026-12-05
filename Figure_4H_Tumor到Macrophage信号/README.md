@@ -23,3 +23,7 @@ python3 scripts/reproduce_figures.py --panel Figure_4H --data-root "/path/to/SLC
 ```
 
 PNG 和通路贡献 CSV 输出至 `validation_outputs/Figure_4H/`。 Output includes PNG and a pathway-contribution CSV in `validation_outputs/Figure_4H/`.
+
+## 从表达矩阵推断通讯 / Inference from expression
+
+需要归档的全细胞 Seurat 对象及其 13 类细胞标签。两组的配体受体检验、通路概率和加权网络与历史结果逐项核对，详见共用入口。The shared inference starts from the six-library annotated object and compares both condition-specific networks with the archived results. [运行与核验 / Methods and commands](../upstream/cellchat/README.md)

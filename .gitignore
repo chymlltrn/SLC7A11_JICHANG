@@ -7,3 +7,7 @@ validation_outputs/
 __pycache__/
 *.pyc
 .DS_Store
+
+.omx/
+**/Code/output/
+Figure_5G_GO富集/data/

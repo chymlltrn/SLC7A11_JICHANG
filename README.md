@@ -1,31 +1,16 @@
 # SLC7A11_JICHANG
 
-[中文](#中文) · [English](#english) · [子图 / Panels](#子图--panels)
+本仓库提供小鼠肿瘤单细胞及人外周血 CD4⁺/CD8⁺ T 细胞 bulk RNA-seq 分析代码。下列 18 个子图按稿件顺序排列。每页列出输入、入口、与稿图对照的结果及尚缺的材料。已公开的 GEO 数据和仍需授权的作图数据分别列于数据可用性说明。[数据可用性](DATA_AVAILABILITY.md) · [代码可用性及逐图复核](CODE_AVAILABILITY.md)
 
-## 中文
+This repository contains analysis code for mouse tumor single-cell RNA-seq and human peripheral CD4⁺/CD8⁺ T-cell bulk RNA-seq. Each of the 18 panel pages lists its inputs, commands and manuscript comparison. Public sequencing records and the controlled plot-level source archive have different access conditions. [Data availability](DATA_AVAILABILITY.md) · [Code availability and panel verification](CODE_AVAILABILITY.md)
 
-本仓库提供 SLC7A11 研究的图件代码。各子图页面列出对应的面板、输入、绘图方法和运行入口。单细胞图件使用 UMAP 坐标、细胞组成、差异基因统计、CellChat 聚合网络或 RNA velocity 矢量作为输入。图 5G、5H 从 GSE316624 的 RNA-seq 计数运行 DESeq2 差异分析，再绘制 GO 和 KEGG 富集结果。
-
-在仓库根目录运行以下命令。将 `/path/to/source-data` 替换为本地绘图输入目录。
-
-```bash
-python3 scripts/reproduce_figures.py --panel Figure_4H --data-root "/path/to/source-data"
-python3 scripts/reproduce_figures.py --set all --data-root "/path/to/source-data"
-```
-
-图 5G 和 5H 共用一个 R 脚本。将两个 GSE316624 输入文件放入 `Figure_5G_GO富集/data/`，然后运行以下命令。
-
-```bash
-Rscript --vanilla "Figure_5G_GO富集/Code/reproduce_figure5_GH.R"
-```
-
-输入位置、依赖和输出目录详见[运行说明](REPRODUCIBILITY.md)。
-
-## English
-
-This repository contains the figure code for the SLC7A11 study. Each panel page describes its inputs, visualization method, and entry point. The single-cell panels use UMAP coordinates, cell composition, differential gene counts, aggregated CellChat networks, or RNA velocity vectors. Figures 5G and 5H use DESeq2 on GSE316624 RNA-seq counts, followed by GO and KEGG enrichment and plotting.
-
-Run the Python commands above from the repository root. Replace `/path/to/source-data` with the local input directory. For Figures 5G and 5H, place the two GSE316624 files in `Figure_5G_GO富集/data/` and run the shared R script shown above. See the [run guide](REPRODUCIBILITY.md) for input paths, dependencies, and outputs.
+| 起点 / Starting material | 运行入口 / Workflow |
+|---|---|
+| 公开 bulk 整数计数，12 个文库 / Public bulk integer counts, 12 libraries | [5G/H independent DESeq2, GO and KEGG reanalysis](Figure_5G_GO富集/Code/README_reproduce_figure5_GH.md) |
+| 六套 10x 矩阵，归档注释及谱系对象 / Six 10x matrices, archived annotations and lineage objects | [QC, normalization, Harmony, clustering, markers and panel tables](upstream/single_cell/README.md) |
+| 六样本 RNA 计数和原始 13 类注释 / Counts and 13 archived labels | [CellChat inference and four panels](upstream/cellchat/README.md) |
+| 六套 loom 和谱系对象 / Six loom files and lineage objects | [RNA velocity, historical and sample-qualified fits](upstream/velocity/README.md) |
+| 既有绘图输入 / Archived plot inputs | [Plot launcher for 13 panels and 15 commands](REPRODUCIBILITY.md) |
 
 ## 子图 / Panels
 

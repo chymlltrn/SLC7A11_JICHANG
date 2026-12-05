@@ -23,3 +23,7 @@ python3 scripts/reproduce_figures.py --panel Figure_4A --data-root "/path/to/SLC
 ```
 
 PDF、PNG 输出至 `validation_outputs/Figure_4A/`。 Output includes PDF and PNG in `validation_outputs/Figure_4A/`.
+
+## From the annotated data / 从注释对象生成结果
+
+已从归档 Seurat 对象运行并对照该图输入。The shared workflow recalculates the panel tables and draws the results using the archived objects. [执行命令与逐项比对 / Commands and comparison](../upstream/single_cell/README.md)

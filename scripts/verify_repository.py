@@ -18,7 +18,7 @@ def main():
     expected = {r['relative_path']: r for r in rows}
     assert set(files) == set(expected), 'File inventory differs from FILE_MANIFEST.tsv'
     prohibited = {'Source_data', 'Matched_figures', 'Reference', 'Reconstructed_figures'}
-    allowed_suffixes = {'.r', '.py', '.md', '.tsv'}
+    allowed_suffixes = {'.r', '.py', '.sh', '.md', '.tsv'}
     patterns = [re.compile(r'(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})'),
                 re.compile(r'BEGIN (?:OPENSSH |RSA |EC )?PRIVATE KEY')]
     for name, path in files.items():
@@ -47,7 +47,8 @@ def main():
         assert bool(panel['required_source_files']) == (panel['kind'] != 'panel_docs')
     with (ROOT / 'CODE_PROVENANCE.tsv').open(encoding='utf-8', newline='') as handle:
         provenance = list(csv.DictReader(handle, delimiter='\t'))
-    code_files = {name for name, p in files.items() if 'Code' in p.relative_to(ROOT).parts and p.suffix.lower() in {'.r', '.py'}}
+    code_files = {name for name, p in files.items()
+                  if p.suffix.lower() in {'.r', '.py', '.sh'}}
     assert len(provenance) == len(code_files)
     assert {r['relative_path'] for r in provenance} == code_files
     for row in provenance:

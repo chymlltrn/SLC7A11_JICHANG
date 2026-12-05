@@ -23,3 +23,13 @@ python3 scripts/reproduce_figures.py --panel Figure_4K --data-root "/path/to/SLC
 ```
 
 SVG 输出至 `validation_outputs/Figure_4K/`。 Output includes SVG in `validation_outputs/Figure_4K/`.
+
+## 从 spliced/unspliced 计数重新拟合 / Refit from counts
+
+使用六份 loom 及谱系对象可以分别运行投稿图的历史匹配方式和按样本严格匹配的更正分析。The six-loom workflow provides both the historical matching method and a corrected sample-qualified fit. [匹配核查、运行及差异 / Audit and refitting](../upstream/velocity/README.md)
+
+## Arrow verification / 箭头核对
+
+With sample-qualified barcodes, the corrected arrows differed in direction by more than 90° at 6/488 comparable control positions and 23/490 comparable antibody-treated positions. The historical fit reproduced all archived arrow endpoints.
+
+按样本严格匹配后，对照组在 6/488 个可比位置、抗体组在 23/490 个可比位置出现方向变化超过 90° 的箭头。历史脚本则精确重现原图所有箭头端点。
