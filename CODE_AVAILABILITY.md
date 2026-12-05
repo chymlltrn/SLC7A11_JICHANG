@@ -34,3 +34,18 @@ The six-sample 10x input contains 72,231 barcodes. QC retained 71,027 cells and 
 | 5I | SLC7A11-Ab | 621 | 616 | 616 | 103 |
 
 All four historical panels reproduced the archived arrow endpoints. The corrected counts above use sample-qualified barcodes and the matched positions defined in the velocity guide. / 历史拟合在四张分组图中均重现原箭头端点，上表列出采用样本限定条码后的差异。[Comparison methods / 比对方法](upstream/velocity/README.md)
+
+## Bulk read-to-figure verification / bulk 原始读段至稿图核验
+
+| 起点 / Starting input | CD4 DEG | CD8 DEG | 5G CD4 GO | 5G CD8 GO | 5H CD4 KEGG |
+|---|---:|---:|---:|---:|---:|
+| GEO 存档整数计数 / Deposited integer counts | 476 | 155 | 5/10 | 5/10 | 17/20 |
+| 独立 FASTQ 片段计数 / Independently counted fragments | 297 | 51 | 3/10 | 2/10 | 14/20 |
+
+Across 12 libraries, we checked both mates against ENA and ran FastQC on all 24 files. Of 220,555,956 input pairs, 220,524,626 passed fastp. HISAT2 reported overall alignment rates of 96.34–96.68%, and featureCounts assigned 181,399,493 fragments to genes. Per-library Spearman correlations with the deposited transcript counts summed by gene were 0.915–0.919 across shared genes expressed in either table. The original count tables and the newly counted fragments have different absolute scales.
+
+Using the same differential-expression and enrichment rules on the newly counted fragments yielded 297 CD4 and 51 CD8 DEGs. Of these, 234 and 39, respectively, also met the DEG thresholds with the deposited counts. Against the submitted figure, the read-level analysis recovered 3/10 CD4 GO terms, 2/10 CD8 GO terms and 14/20 CD4 KEGG pathways. Both routes include the full statistical tables and generate PDF and PNG panels.
+
+12 个文库共 24 份 FASTQ 逐端通过 ENA 校验并运行 FastQC。原始 220,555,956 对读段，fastp 后保留 220,524,626 对。HISAT2 报告的总体比对率为 96.34–96.68%，featureCounts 共将 181,399,493 个片段分配到基因。在两张表共有且至少一侧有表达的基因中，逐库 Spearman 相关系数为 0.915–0.919。两种计数的绝对值尺度不同。
+
+独立片段计数沿用相同的差异、富集及绘图规则，CD4、CD8 分别得到 297 和 51 个差异基因，其中 234 和 39 个也通过了存档计数分析的差异阈值。对照稿图，5G 的 CD4、CD8 分别重合 3/10 和 2/10 项，5H 的 CD4 KEGG 重合 14/20 项。两个入口均输出完整统计表及 PDF、PNG。 [FastQC](upstream/bulk_fastqc/README.md) · [FASTQ to gene counts](upstream/bulk_alignment/README.md) · [Gene counts to panels](upstream/bulk_alignment/README_gene_counts.md) · [BH sensitivity](upstream/bulk_alignment/README_enrichment_families.md)

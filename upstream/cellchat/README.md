@@ -25,7 +25,7 @@ export R_LIBS=/path/to/R/library_cellchat_2.1.2
 Rscript redraw_cellchat_panels.R "$OUT/aggregate.rds" "$OUT/panels" all
 ```
 
-The reconstructed settings use Seurat LogNormalize (scale factor 10,000), the complete archived mouse ligand–receptor database, CellChat overexpression selection, projection onto the mouse protein interaction network, trimean group expression, population-size weighting, 100 permutations, seed 1 and a minimum of 10 cells. Four panels use the resulting pathway flows and aggregate communication weights. Full-network counts and weights are available in each network.rds.
+The reconstructed settings use Seurat LogNormalize (scale factor 10,000), the complete archived mouse ligand–receptor database, CellChat overexpression selection, projection onto the mouse protein interaction network, trimean group expression, population-size weighting, 100 permutations, seed 1 and a minimum of 10 cells. The archived run used raw.use=FALSE and the complete mouse database. The preprint describes raw.use=TRUE and secreted signaling. Four panels use the resulting pathway flows and aggregate communication weights. Full-network counts and weights are available in each network.rds.
 
 重建流程从原始表达计数重新归一化，以小鼠全配体-受体数据库筛选过表达基因及互作，对信号表达作 PPI 投影后，使用 trimean、按群体大小加权、100 次置换、种子 1、每组至少 10 个细胞计算通讯网络。图中除了分泌信号，还涉及 ECM 及细胞接触信号。历史对象设置为 raw.use=FALSE，与预印本中 raw.use=TRUE 的表述存在差异。
 

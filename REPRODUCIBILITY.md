@@ -36,3 +36,9 @@ Rscript --vanilla "Figure_5G_GO富集/Code/reproduce_figure5_GH.R"
 ```
 
 统计表、PDF 和 PNG 写入 `Figure_5G_GO富集/Code/output/from_counts/`。 / Tables, PDFs, and PNGs are written to `Figure_5G_GO富集/Code/output/from_counts/`.
+
+## 重跑 12 个原始文库 / Reanalyse the 12 raw libraries
+
+依次下载并运行逐端 FastQC，按 GEO 记载的方法剪切、比对和计数，再从 12 份基因计数计算差异、富集并绘制 5G/H。两个计数入口共用 DESeq2 和绘图函数。各步使用同一份 GEO–ENA 样本对应表。
+
+Download and run FastQC on both mates of each library, trim and align the reads, count fragments, then run differential expression, enrichment and plotting for Figures 5G and 5H. Both count inputs use the same statistics and plotting functions. Carry the same GEO–ENA manifest across steps. [1. Download and FastQC](upstream/bulk_fastqc/README.md) · [2. Align and count](upstream/bulk_alignment/README.md) · [3. Analyse gene counts and draw both figures](upstream/bulk_alignment/README_gene_counts.md)

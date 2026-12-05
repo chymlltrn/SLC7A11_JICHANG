@@ -262,20 +262,23 @@ write_tsv <- function(rows, path) {
 run_figure5 <- function(code_dir, out_dir = file.path(code_dir, "output", "from_counts")) {
   code_dir <- normalizePath(code_dir, winslash = "/", mustWork = TRUE)
   data_dir <- file.path(dirname(code_dir), "data")
+  samples <- read_samples(data_dir)
+  expression <- read_expression(data_dir, samples)
+  genes <- rowsum(expression$counts, expression$metadata$gene_id, reorder = FALSE)
+  message(nrow(expression$counts), " transcripts, ", nrow(genes), " genes, ", nrow(samples), " samples")
+  run_gene_panels(genes, samples, expression$metadata, out_dir)
+}
+
+run_gene_panels <- function(genes, samples, metadata, out_dir) {
   if (!requireNamespace("DESeq2", quietly = TRUE)) {
     stop("The analysis needs Bioconductor's DESeq2 package. See README.md.")
   }
   dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
   if (!dir.exists(out_dir)) stop("Unable to create output directory: ", out_dir)
-  samples <- read_samples(data_dir)
-  expression <- read_expression(data_dir, samples)
-  genes <- rowsum(expression$counts, expression$metadata$gene_id, reorder = FALSE)
   write_tsv(samples, file.path(out_dir, "samples.tsv"))
-
-  message(nrow(expression$counts), " transcripts, ", nrow(genes), " genes, ", nrow(samples), " samples")
-  go_annotation <- read_annotations(expression$metadata, "GO", expression$metadata$gene_id)
-  kegg_annotation <- read_annotations(expression$metadata, "KEGG", expression$metadata$gene_id)
-  symbols <- expression$metadata$gene_name[match(rownames(genes), expression$metadata$gene_id)]
+  go_annotation <- read_annotations(metadata, "GO", metadata$gene_id)
+  kegg_annotation <- read_annotations(metadata, "KEGG", metadata$gene_id)
+  symbols <- metadata$gene_name[match(rownames(genes), metadata$gene_id)]
   names(symbols) <- rownames(genes)
 
   go <- list()

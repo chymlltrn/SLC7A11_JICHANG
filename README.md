@@ -6,6 +6,7 @@ This repository contains analysis code for mouse tumor single-cell RNA-seq and h
 
 | 起点 / Starting material | 运行入口 / Workflow |
 |---|---|
+| 12 份人 T 细胞双端 FASTQ / Paired FASTQ from 12 human T-cell libraries | [FastQC](upstream/bulk_fastqc/README.md) · [fastp, HISAT2, featureCounts](upstream/bulk_alignment/README.md) · [DESeq2, GO and KEGG to Figures 5G/H](upstream/bulk_alignment/README_gene_counts.md) |
 | 公开 bulk 整数计数，12 个文库 / Public bulk integer counts, 12 libraries | [5G/H independent DESeq2, GO and KEGG reanalysis](Figure_5G_GO富集/Code/README_reproduce_figure5_GH.md) |
 | 六套 10x 矩阵，归档注释及谱系对象 / Six 10x matrices, archived annotations and lineage objects | [QC, normalization, Harmony, clustering, markers and panel tables](upstream/single_cell/README.md) |
 | 六样本 RNA 计数和原始 13 类注释 / Counts and 13 archived labels | [CellChat inference and four panels](upstream/cellchat/README.md) |
