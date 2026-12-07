@@ -2,6 +2,8 @@
 # Restore the historical cluster annotations after count-matrix reprocessing.
 # 在原始矩阵重算后，根据归档分簇与原始注释规则复现各细胞比例。
 suppressPackageStartupMessages(library(ggplot2))
+script <- sub("^--file=", "", grep("^--file=", commandArgs(), value = TRUE)[1L])
+source(file.path(dirname(normalizePath(script)), "s5b_plot.R"))
 args <- commandArgs(trailingOnly = TRUE)
 if (length(args) != 3L) {
   stop("Usage: Rscript finish_all_cell_figures.R new_embedding.csv figure4A_cell_table.csv fresh_output_dir")
@@ -41,9 +43,7 @@ samples <- factor(new$sample, levels = c("C1", "C2", "C3", "T1", "T2", "T3"))
 comp <- as.data.frame(table(sample = samples, celltype = new$celltype), responseName = "count")
 comp$denominator <- ave(comp$count, comp$sample, FUN = sum)
 comp$proportion_percent <- 100 * comp$count / comp$denominator
-shown <- subset(comp, sample %in% c("C1", "T2"))
 write.csv(comp, file.path(out, "S5B_all_six.csv"), row.names = FALSE)
-p <- ggplot(shown, aes(sample, proportion_percent, fill = celltype)) +
-  geom_col() + coord_flip() + theme_classic() + labs(y = "Within-sample proportion (%)", x = NULL, fill = "Cell type")
-ggsave(file.path(out, "S5B_C1_T2.png"), p, width = 8, height = 5, dpi = 150, bg = "white")
+p <- s5b_plot(comp$sample, comp$celltype, comp$count, comp$denominator)
+save_s5b(p, file.path(out, "S5B_C1_T2.png"))
 writeLines(capture.output(sessionInfo()), file.path(out, "sessionInfo.txt"))

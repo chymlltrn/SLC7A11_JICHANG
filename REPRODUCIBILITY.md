@@ -19,9 +19,9 @@ python3 scripts/reproduce_figures.py --set cellchat --data-root "/path/to/source
 python3 scripts/reproduce_figures.py --set all --dry-run
 ```
 
-启动器需要 Python 3。R 图使用 R 和 ggplot2，CellChat 图还需要 CellChat 2.1.2；RNA velocity 矢量图使用 Python 标准库。通过 `--data-root` 或 `SLC7A11_SOURCE_DATA_ROOT` 指定输入根目录，在该目录下保留各面板的 `<子图目录>/Source_data/` 结构。通过 `--rscript` 指定 Rscript 路径，通过 `--out` 指定输出目录。默认输出为 `validation_outputs/`，内含子图文件、运行日志及 `run_status.json`。`--dry-run` 显示命令。
+启动器需要 Python 3。4G 使用 R 自带图形包。其他 R 绘图入口使用 ggplot2，4D、4H、4I 还需要 CellChat 2.1.2。RNA velocity 矢量图使用 Python 标准库。通过 `--data-root` 或 `SLC7A11_SOURCE_DATA_ROOT` 指定输入根目录，在该目录下保留各面板的 `<子图目录>/Source_data/` 结构。通过 `--rscript` 指定 Rscript 路径，通过 `--out` 指定输出目录。默认输出为 `validation_outputs/`，内含子图文件、运行日志及 `run_status.json`。`--dry-run` 显示命令。
 
-The launcher requires Python 3. R plots use R and ggplot2, and the CellChat panels also require CellChat 2.1.2. RNA velocity vector rendering uses the Python standard library. Set the input root with `--data-root` or `SLC7A11_SOURCE_DATA_ROOT` and keep the `<panel-directory>/Source_data/` layout. Use `--rscript` to choose the Rscript executable and `--out` to choose an output directory. The default `validation_outputs/` directory contains panel files, run logs, and `run_status.json`. Use `--dry-run` to display commands.
+The launcher requires Python 3. Figure 4G uses base R graphics. Other R plot entry points use ggplot2. Figures 4D, 4H and 4I additionally require CellChat 2.1.2. RNA velocity vector rendering uses the Python standard library. Set the input root with `--data-root` or `SLC7A11_SOURCE_DATA_ROOT` and keep the `<panel-directory>/Source_data/` layout. Use `--rscript` to choose the Rscript executable and `--out` to choose an output directory. The default `validation_outputs/` directory contains panel files, run logs, and `run_status.json`. Use `--dry-run` to display commands.
 
 ## 图 5G、5H 独立重分析 / Independent reanalysis for Figures 5G and 5H
 

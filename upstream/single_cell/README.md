@@ -46,7 +46,7 @@ The script exports independently estimated clusters and embeddings. It also comp
 | 5A | Archived final T-cell UMAP. All 2,946 IDs, coordinates, sample IDs and nine subtype labels agree. 从 T 细胞终版对象导出，逐细胞一致。 |
 | 5B | Counts and percentages are calculated within individual samples using final T-cell subtype assignments. C1 has 183 T cells and T2 has 826. All 18 manuscript entries agree. 按 C1、T2 各自的 T 细胞总数计算比例，18 项均吻合。 |
 | S5A | Seurat DotPlot computes mean expression, fraction expressing and scaled mean for 39 genes across 28 archived clusters. All 1,092 combinations agree. 39 个基因 × 28 簇，三项图层统计量均一致。 |
-| S5B | Counts and percentages are calculated within individual samples using the all-cell annotation. C1 has 13,805 and T2 has 11,941 cells. All 26 entries agree. 使用各自样本的全部细胞计算比例，26 项一致。 |
+| S5B | Counts and percentages are calculated within individual samples using the all-cell annotation. C1 has 13,805 and T2 has 11,941 cells. All 26 counts agree. The panel displays 24 percentages (12 classes), with Epithelial included in both denominators. 两个单样本的 26 个计数一致。稿图展示 12 类细胞及其 24 个百分比，Epithelial 计入各自分母。 |
 
 The composition files also include the other four libraries as supplementary output. The figure plots use the individual samples C1 and T2. Group-pooled summaries would have different denominators. Replay checks compare numerical source values. Plot styling is reconstructed.
 

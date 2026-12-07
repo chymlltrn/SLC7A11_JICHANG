@@ -5,6 +5,7 @@ args <- commandArgs(TRUE)
 if (length(args) != 4L) stop("Usage: Rscript figures_from_annotated_objects.R all.rds macro.rds T.rds fresh_output_dir")
 script <- sub("^--file=", "", grep("^--file=", commandArgs(), value=TRUE)[1L])
 source(file.path(dirname(normalizePath(script)), "marker_sets.R"))
+source(file.path(dirname(normalizePath(script)), "s5b_plot.R"))
 out <- args[4L]
 if (dir.exists(out) && length(list.files(out))) stop("Use a fresh output directory.")
 dir.create(out, recursive=TRUE, showWarnings=FALSE)
@@ -29,6 +30,11 @@ composition <- function(z, panel){
   t$proportion <- 100*t$count/t$denominator
   stopifnot(all(abs(tapply(t$proportion,t$sample,sum)-100)<1e-7))
   write.csv(t,file.path(out,paste0(panel,"_all_six.csv")),row.names=FALSE)
+  if (panel == "Supplementary_Figure_5B") {
+    fig <- s5b_plot(t$sample, t$celltype, t$count, t$denominator)
+    save_s5b(fig, file.path(out, paste0(panel, "_individual_C1_T2.png")))
+    return(invisible(NULL))
+  }
   shown <- subset(t,sample %in% c("C1","T2"))
   fig <- ggplot(shown,aes(sample,proportion,fill=celltype))+geom_col()+
     theme_classic()+labs(y="Within-sample proportion (%)",x="Individual sample", fill="Archived annotation")

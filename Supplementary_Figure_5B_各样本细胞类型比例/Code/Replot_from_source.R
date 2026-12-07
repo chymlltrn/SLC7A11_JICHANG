@@ -15,14 +15,8 @@ out <- if(length(args)) args[1] else file.path(panel_dir,"Reconstructed_figures"
 dir.create(out,recursive=TRUE,showWarnings=FALSE)
 src <- source_dir
 d <- read.csv(file.path(src,"SupplementaryFigure5B_manuscript_selected_C1_T2_counts_proportions.csv"))
-d$sample <- factor(d$sample,levels=c("C1","T2"))
-p <- ggplot(d,aes(sample,proportion_percent,fill=sample)) + geom_col(width=.7) +
-  facet_wrap(~celltype,scales="free_y",ncol=4) +
-  scale_fill_manual(values=c(C1="#6D8EA9",T2="#AFD8CB")) +
-  theme_classic(base_size=11) + guides(fill="none") +
-  labs(x="Manuscript-visible sample",y="Percent of all cells in that sample",title="C1 / T2: individual samples")
-w <- 12; h <- 9
-
-ggsave(file.path(out,"RECONSTRUCTED_from_source.pdf"),p,width=w,height=h,limitsize=FALSE)
-ggsave(file.path(out,"RECONSTRUCTED_from_source.png"),p,width=w,height=h,dpi=150,limitsize=FALSE)
-cat("REDRAW_OK",normalizePath(out),"\n")
+source(file.path(dirname(panel_dir), "upstream", "single_cell", "s5b_plot.R"))
+p <- s5b_plot(d$sample, d$celltype, d$cell_count, d$denominator_cells)
+save_s5b(p, file.path(out, "RECONSTRUCTED_from_source.pdf"))
+save_s5b(p, file.path(out, "RECONSTRUCTED_from_source.png"))
+cat("REDRAW_OK", normalizePath(out), "\n")

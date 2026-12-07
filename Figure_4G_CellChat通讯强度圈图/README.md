@@ -2,17 +2,17 @@
 
 ## 中文
 
-读取各组的汇总通讯网络。用 CellChat 的 `netVisual_circle()` 绘制圈图，节点大小对应细胞数量，连线宽度表示通讯强度。
+从每组 13 × 13 的 CellChat 强度矩阵以及对应的细胞数绘制两个有向圈图。节点面积随细胞数增加，两组使用相同的边宽刻度；自环和箭头均保留。节点颜色根据稿图估读，曲线、箭头及尺寸缩放使用新实现。两种聚合 RDS（归档图源及从表达计数重算）在同一环境下生成相同的 PNG。
 
 ## English
 
-Reads the aggregate network for each group and uses CellChat's `netVisual_circle()` to draw circle plots. Node size represents cell count and edge width represents interaction strength.
+The renderer uses each condition’s 13 × 13 CellChat weight matrix and group-specific cell counts. Node area increases with cell count. Both networks share one edge-width scale and retain directed edges and self-loops. Node colors were sampled from the manuscript. Curve geometry, arrowheads and scale settings were reconstructed. The archived and count-derived aggregate RDS inputs generated identical PNGs in the same environment.
 
 ## 运行 / Run
 
 绘图脚本 / Plotting script · [`Recovery_replot_from_aggregate_networks.R`](Code/Recovery_replot_from_aggregate_networks.R)
 
-依赖 / Requirements · Python 3、R 和 CellChat 2.1.2, ggplot2 / Python 3, R, and CellChat 2.1.2, ggplot2
+依赖 / Requirements · Python 3、R 和自带的绘图包 / Python 3 and base R graphics
 
 `--data-root` 指向授权资料库的根目录，保留子图目录及其中的 `Source_data/aggregate_networks_NO_SINGLE_CELL_EXPRESSION.rds`。从代码仓库根目录运行下面的命令。
 
@@ -22,7 +22,7 @@ Set `--data-root` to the root of the authorized data archive, keeping the panel 
 python3 scripts/reproduce_figures.py --panel Figure_4G --data-root "/path/to/SLC7A11_JICHANG_SourceData" --rscript "/path/to/Rscript"
 ```
 
-PNG 输出至 `validation_outputs/Figure_4G/`。 Output includes PNG in `validation_outputs/Figure_4G/`.
+[圈图绘制函数 / Circle renderer](Code/figure4g_from_weights.R) 输出 / writes `Figure4G_weighted_circles.png` and `Figure4G_weighted_circles.pdf` under `validation_outputs/Figure_4G/`. `F4G_RECONSTRUCTED.png` retains the previous PNG filename / 保留兼容文件名。
 
 ## 从表达矩阵推断通讯 / Inference from expression
 
