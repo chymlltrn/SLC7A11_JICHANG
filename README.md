@@ -1,8 +1,8 @@
 # SLC7A11_JICHANG
 
-单细胞及 bulk RNA-seq 绘图代码。实验方法与数据说明见稿件。
+单细胞及 bulk RNA-seq 绘图代码。 / Plotting code for the single-cell and bulk RNA-seq figures.
 
-Plotting code for the single-cell and bulk RNA-seq figures. See the manuscript for experimental methods and data details.
+[预印本 / Preprint](https://doi.org/10.21203/rs.3.rs-8946667/v1) · [单细胞 RNA-seq / Single-cell RNA-seq (GSE316623)](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE316623) · [Bulk RNA-seq (GSE316624)](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE316624)
 
 | 子图 / Panel | 代码 / Code |
 |---|---|

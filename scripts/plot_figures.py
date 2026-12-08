@@ -39,7 +39,7 @@ def main():
         selected = [p for p in panels if p['kind'] in kinds]
     if args.data_root is None and not args.dry_run:
         parser.error('Set --data-root to the local plotting input directory / 请使用 --data-root 指定本地绘图输入根目录。')
-    data_root = args.data_root.expanduser().resolve() if args.data_root is not None else Path('/AUTHORIZED_SOURCE_DATA')
+    data_root = args.data_root.expanduser().resolve() if args.data_root is not None else Path('/path/to/plot-inputs')
     if not args.dry_run:
         missing = [str(data_root / p['directory'] / 'Source_data' / name)
                    for p in selected for name in p['required_source_files']
