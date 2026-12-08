@@ -28,11 +28,11 @@ def main():
     for name, key in (("loom_dir", "SLC_LOOM_DIR"), ("seurat_rds", "SLC_SEURAT"), ("outdir", "SLC_OUT")):
         code, count = re.subn(r'(?m)^' + name + r'\s*<-\s*"[^"]+"', name + ' <- Sys.getenv("' + key + '")', code)
         if count != 1:
-            parser.error("Unexpected historical path assignment: " + name)
+            parser.error("Expected one path assignment in --historical-script for " + name)
     code = re.sub(r'n\.cores\s*(<-|=)\s*16\b', r'n.cores \1 as.integer(Sys.getenv("SLC_CORES"))', code)
     matched_rows = "keep <- which(!is.na(m))"
     if code.count(matched_rows) != 1:
-        parser.error("Unexpected historical barcode matching block.")
+        parser.error("Expected one barcode-matching block in --historical-script.")
     if args.matching == "strict":
         match_line = "m  <- match(s1, s2)"
         check_sample = """
@@ -45,7 +45,7 @@ def main():
         code = code.replace("if (length(need_fallback) > 0) {", "if (FALSE) {")
     prefix = "cells_common <- intersect(Cells(seu), colnames(emat_all))"
     if code.count(prefix) != 1:
-        parser.error("Unexpected historical count merge.")
+        parser.error("Expected one count-merge block in --historical-script.")
     code = code.replace(prefix, prefix + """
   all_samples <- rep(names(emat_list), vapply(emat_list, ncol, integer(1)))
   selected_samples <- all_samples[match(cells_common, colnames(emat_all))]

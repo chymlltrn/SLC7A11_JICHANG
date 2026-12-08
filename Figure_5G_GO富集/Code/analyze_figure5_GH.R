@@ -271,7 +271,7 @@ run_figure5 <- function(code_dir, out_dir = file.path(code_dir, "output", "from_
 
 run_gene_panels <- function(genes, samples, metadata, out_dir) {
   if (!requireNamespace("DESeq2", quietly = TRUE)) {
-    stop("The analysis needs Bioconductor's DESeq2 package. See README.md.")
+    stop("The analysis needs Bioconductor's DESeq2 package.")
   }
   dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
   if (!dir.exists(out_dir)) stop("Unable to create output directory: ", out_dir)

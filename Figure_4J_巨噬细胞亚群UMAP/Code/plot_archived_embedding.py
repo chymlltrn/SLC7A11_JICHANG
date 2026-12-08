@@ -40,8 +40,8 @@ def main():
     args = parser.parse_args()
     args.output.parent.mkdir(parents=True, exist_ok=True)
     d = pd.read_csv(args.input)
-    # The upstream Seurat export and the archived plot CSV use different column names.
-    # 兼容上游 Seurat 导出表和历史绘图 CSV 的坐标列名。
+    # The upstream Seurat export and the plot CSV use different column names.
+    # 兼容Seurat 导出表和绘图 CSV 的坐标列名。
     if {"UMAP1", "UMAP2"}.issubset(d.columns) and "saved_umap_1" not in d:
         d = d.rename(columns={"UMAP1": "saved_umap_1", "UMAP2": "saved_umap_2"})
     if (
@@ -49,7 +49,7 @@ def main():
         or d.cell_id.duplicated().any()
         or set(d.celltype) != set(PALETTE)
     ):
-        raise ValueError("Expected unique cell IDs and the archived subtype labels")
+        raise ValueError("Expected unique cell IDs and the specified subtype labels")
     if not np.isfinite(d[["saved_umap_1", "saved_umap_2"]]).all().all():
         raise ValueError("UMAP coordinates must be finite")
     fig = plt.figure(figsize=(5.97, 4.93), dpi=180)

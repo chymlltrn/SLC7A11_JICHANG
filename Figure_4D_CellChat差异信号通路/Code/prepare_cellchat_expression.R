@@ -29,7 +29,7 @@ for (g in unique(meta$condition)) {
               identical(levels(obj@idents), levels(ref@idents)), identical(obj@DB, ref@DB))
     diff <- expr - ref@data
     err <- if (length(diff@x)) max(abs(diff@x)) else 0
-    message(g, " count-normalized input maximum absolute difference vs historical expression: ", err)
+    message(g, " maximum absolute difference in normalized expression vs reference: ", err)
     stopifnot(err < 1e-9)
     rm(diff)
   }

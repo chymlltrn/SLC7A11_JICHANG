@@ -1,3 +1,3 @@
 # Figure 5A
 
-[Figure 5A 的代码 / Code for Figure 5A](Code/)。
+[Figure 5A 作图代码 / Plotting code for Figure 5A](Code/)

@@ -28,13 +28,13 @@ stopifnot(all(genes %in% rownames(object[["RNA"]])))
 DefaultAssay(object) <- "RNA"
 object <- NormalizeData(object, normalization.method = "LogNormalize", scale.factor = 10000, verbose = FALSE)
 object <- AddModuleScore(object, assay = "RNA", slot = "data", features = unname(signature),
-                         name = "editorial_module", nbin = 24, ctrl = 100, seed = 1)
+                         name = "macrophage_polarization", nbin = 24, ctrl = 100, seed = 1)
 scores <- data.frame(cell_id = colnames(object), sample = metadata$orig.ident,
                      group = factor(ifelse(metadata$orig.ident %in% c("C1","C2","C3"), "IgG2b", "SLC7A11-Ab"),
                                     levels = c("IgG2b", "SLC7A11-Ab")),
-                     M1 = object$editorial_module1, M2 = object$editorial_module2)
+                     M1 = object$macrophage_polarization1, M2 = object$macrophage_polarization2)
 stopifnot(all(is.finite(scores$M1)), all(is.finite(scores$M2)))
-# The sensitivity analysis uses the quotient of two signed module scores.
+# M1 and M2 are signed module scores.
 scores$diagnostic_quotient <- ifelse(scores$M2 == 0, NA_real_, scores$M1 / scores$M2)
 out <- args[2]
 dir.create(out, recursive = TRUE, showWarnings = FALSE)
@@ -63,12 +63,12 @@ p <- ggplot(long[long$metric %in% c("M1","M2"), ], aes(group, value, colour = gr
   geom_point(position = position_jitter(width = .18, seed = 1), size = .25, alpha = .4) +
   facet_wrap(~metric, scales = "free_y") + theme_classic() +
   scale_colour_manual(values = c("#2874BB", "#C63747")) +
-  labs(x = NULL, y = "Seurat module score", title = "Macrophage reference-marker scores") +
+  labs(x = NULL, y = "Seurat module score", title = "Macrophage M1 and M2 marker scores") +
   theme(legend.position = "none")
 ggsave(file.path(out, "reference_marker_scores.pdf"), p, width = 8, height = 4)
 ggsave(file.path(out, "reference_marker_scores.png"), p, width = 8, height = 4, dpi = 160)
 q <- ggplot(long[long$metric == "diagnostic_quotient" & is.finite(long$value), ], aes(group, value)) +
-  geom_boxplot() + theme_classic() + labs(title = "Sensitivity analysis: literal signed-score quotient",
+  geom_boxplot() + theme_classic() + labs(title = "Macrophage M1/M2 score ratio",
                                          y = "M1 / M2 (full range)", x = NULL)
 ggsave(file.path(out, "diagnostic_quotient.pdf"), q, width = 6, height = 4)
 writeLines(capture.output(sessionInfo()), file.path(out, "sessionInfo.txt"))

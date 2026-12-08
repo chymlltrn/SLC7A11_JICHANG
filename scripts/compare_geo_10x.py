@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare one GEO dense count table with its archived 10x matrix, gene by gene."""
+"""Compare one GEO dense count table with its 10x matrix, gene by gene."""
 import argparse
 import csv
 import gzip

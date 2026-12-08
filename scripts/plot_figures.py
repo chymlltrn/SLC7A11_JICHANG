@@ -19,7 +19,7 @@ def main():
     selection.add_argument('--set', choices=['core', 'cellchat', 'all'], default='core')
     selection.add_argument('--panel', action='append', help='Panel ID; repeatable / 可重复指定子图')
     parser.add_argument('--data-root', type=Path, default=os.environ.get('SLC7A11_SOURCE_DATA_ROOT'),
-                        help='Authorized private archive root / 已授权下载的私有资料库根目录')
+                        help='Plotting input directory / 绘图输入根目录')
     parser.add_argument('--rscript', default='Rscript')
     parser.add_argument('--out', type=Path, default=ROOT / 'validation_outputs')
     parser.add_argument('--dry-run', action='store_true')
@@ -33,7 +33,7 @@ def main():
         selected = [p for p in panels if p['panel'] in requested]
         panel_docs = [p['panel'] for p in selected if p['kind'] == 'panel_docs']
         if panel_docs:
-            parser.error('See the panel README for usage / 运行说明见对应子图 README: ' + ', '.join(panel_docs))
+            parser.error('Run the script in the panel’s Code/ directory / 请运行子图 Code/ 目录中的脚本: ' + ', '.join(panel_docs))
     else:
         kinds = {'r', 'velocity'} if args.set == 'core' else {'cellchat'} if args.set == 'cellchat' else {'r', 'velocity', 'cellchat'}
         selected = [p for p in panels if p['kind'] in kinds]

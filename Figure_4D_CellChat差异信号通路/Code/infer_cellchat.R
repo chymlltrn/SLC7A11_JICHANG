@@ -23,8 +23,8 @@ if (stage == "expression") {
   z <- identifyOverExpressedInteractions(z)
   z <- projectData(z, PPI.mouse)
   if (has_reference) {
-    cat("LR pairs", nrow(z@LR$LRsig), "archived", nrow(source_group@LR$LRsig), "\n")
-    cat("Projected data vs archive", isTRUE(all.equal(z@data.project, attr(source_group, "data.project"), tolerance = 1e-10)), "\n")
+    cat("LR pairs", nrow(z@LR$LRsig), "reference", nrow(source_group@LR$LRsig), "\n")
+    cat("Projected data vs reference", isTRUE(all.equal(z@data.project, attr(source_group, "data.project"), tolerance = 1e-10)), "\n")
   }
   p <- source_group@options$parameter
   stopifnot(identical(p$type.mean, "triMean"), !p$raw.use, p$population.size, p$nboot == 100)

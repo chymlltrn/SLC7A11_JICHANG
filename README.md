@@ -1,6 +1,8 @@
 # SLC7A11_JICHANG
 
-单细胞和 bulk RNA-seq 子图代码。 / Code for the single-cell and bulk RNA-seq figure panels.
+单细胞及 bulk RNA-seq 绘图代码。实验方法与数据说明见稿件。
+
+Plotting code for the single-cell and bulk RNA-seq figures. See the manuscript for experimental methods and data details.
 
 | 子图 / Panel | 代码 / Code |
 |---|---|
@@ -23,4 +25,4 @@
 | Supplementary Figure 5A | [S5A 代码 / Code](Supplementary_Figure_5A_细胞标记基因气泡图/Code/) |
 | Supplementary Figure 5B | [S5B 代码 / Code](Supplementary_Figure_5B_各样本细胞类型比例/Code/) |
 
-[运行指南 / Run guide](RUN_GUIDE.md) · [代码可用性与逐图核查 / Code availability and panel verification](CODE_AVAILABILITY.md) · [数据可用性 / Data availability](DATA_AVAILABILITY.md)
+[运行指南 / Run guide](RUN_GUIDE.md) · [上游分析代码 / Upstream analysis code](upstream/)

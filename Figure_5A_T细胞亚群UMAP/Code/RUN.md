@@ -1,23 +1,13 @@
-# Figure 5A 运行说明 / Run guide
+# Figure 5A · T-cell subtypes / T 细胞亚型
 
-从本子图的 Code 目录运行以下命令。所有输入由调用者提供。
-Run these commands from this panel’s Code directory using your own authorized copies of the inputs.
+从本目录运行。将三个 RDS 路径替换为全细胞、巨噬细胞和 T 细胞的注释 Seurat 对象。使用空的 `results/` 目录。
+Run from this directory with the paths to the annotated all-cell, macrophage and T-cell Seurat objects and an empty `results/` directory.
 
-[单细胞上游流程 / Single-cell workflow](../../upstream/single_cell/README.md)
+依赖 / Requirements: R (Seurat, ggplot2), Python 3 (pandas, NumPy, Matplotlib).
 
-从谱系对象导出历史 UMAP 坐标与亚型，按细胞着色并绘制各亚型的中位数位置标签。也可直接传入历史绘图表 `T_cells_UMAP_plot_source.csv`。Python 依赖 pandas、NumPy 和 Matplotlib。
-Export the saved coordinates and labels from the annotated lineage object. The plot uses the median coordinates of each subtype for labeling. The plotting script also accepts the archived `T_cells_UMAP_plot_source.csv`. It requires pandas, NumPy and Matplotlib.
+从 T 细胞对象提取细胞编号、亚型及 UMAP 坐标，按亚型着色。 / Extract cell IDs, subtypes and UMAP coordinates from the T-cell object and colour cells by subtype.
 
-```sh
-ALL=/path/to/annotated_scRNAsub_harmony.rds
-MAC=/path/to/Macrophages_final_annotated.rds
-TCELL=/path/to/T_cells_final_annotated.rds
-Rscript ../../upstream/single_cell/figures_from_annotated_objects.R "$ALL" "$MAC" "$TCELL" results_saved
-python3 plot_archived_embedding.py --input results_saved/Figure_5A.csv --output results_saved/Figure_5A_saved.png
-
-# Independent count-based clustering and UMAP / 从计数独立重聚类与重算 UMAP
-Rscript ../../upstream/single_cell/reprocess_lineages.R "$ALL" "$MAC" "$TCELL" results_fresh
+```bash
+Rscript ../../upstream/single_cell/figures_from_annotated_objects.R ALL.rds MACROPHAGES.rds T_CELLS.rds results
+python3 plot_archived_embedding.py --input results/Figure_5A.csv --output results/Figure5A_T_cell_subtypes.png
 ```
-
-独立重算保留历史细胞清单，恢复了历史分群。新估 UMAP 的位置与归档坐标有差异。
-Independent estimation uses the historic retained-cell list and yields the same cluster assignments. Fresh UMAP coordinates differ from the archived embedding.

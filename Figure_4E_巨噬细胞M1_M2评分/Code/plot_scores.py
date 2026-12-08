@@ -12,8 +12,8 @@ import pandas as pd
 from scipy.stats import mannwhitneyu
 
 parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument("branch", type=Path, help="A score.R output branch, or an archived branch with per_cell.csv.gz, sample_medians.tsv and results.tsv.")
-parser.add_argument("output", type=Path, help="A new or empty directory for the PDF, PNG and verification table.")
+parser.add_argument("branch", type=Path, help="Directory containing per_cell.csv.gz, sample_medians.tsv and results.tsv.")
+parser.add_argument("output", type=Path, help="A new or empty directory for the plots and P-value table.")
 parser.add_argument("--title", default="Figure 4E macrophage signature scores")
 args = parser.parse_args()
 if args.output.is_dir() and any(args.output.iterdir()):

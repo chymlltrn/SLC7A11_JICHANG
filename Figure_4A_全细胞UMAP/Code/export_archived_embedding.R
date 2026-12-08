@@ -1,6 +1,6 @@
 #!/usr/bin/env Rscript
-# Export the archived whole-cell UMAP and annotations for Figure 4A.
-# 导出归档全细胞 UMAP 坐标和注释。
+# Export all-cell UMAP coordinates and labels for Figure 4A.
+# 导出全细胞 UMAP 坐标和注释。
 suppressPackageStartupMessages({library(Seurat)})
 args <- commandArgs(TRUE)
 if (length(args) != 2L) stop("Usage: Rscript export_archived_embedding.R annotated.rds fresh_output_dir")

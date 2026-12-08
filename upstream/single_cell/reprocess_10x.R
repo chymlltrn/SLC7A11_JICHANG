@@ -35,10 +35,10 @@ for(ix in split(seq_len(ncol(xcounts)),ceiling(seq_len(ncol(xcounts))/1000))){
 reference_classes <- setNames(as.character(ref$ALLTYPE),Cells(ref))
 reference_clusters <- setNames(as.character(ref$seurat_clusters),Cells(ref))
 reference_umap <- Embeddings(ref,"umap")
-writeLines("Every post-QC gene/cell count matches the archived annotated RNA counts.",file.path(out,"count_validation.txt"))
+writeLines("Post-QC RNA counts match the reference counts for every gene and cell.",file.path(out,"count_validation.txt"))
 rm(ref,xcounts,rcounts);invisible(gc())
 x <- NormalizeData(x)
-# Validate S5A statistics from new expression and historical cluster assignments.
+# Calculate S5A marker summaries with the reference cluster assignments.
 x$archived_cluster <- factor(unname(reference_clusters[Cells(x)]),levels=sort(unique(as.integer(reference_clusters))))
 bubble <- DotPlot(x,features=markers,group.by="archived_cluster",cols=c("lightgrey","red"),dot.scale=8)+RotatedAxis()
 write.csv(bubble$data,file.path(out,"S5A_marker_statistics_verified_partition.csv"),row.names=FALSE)

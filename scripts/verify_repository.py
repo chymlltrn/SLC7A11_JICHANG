@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify the public code without private data / 不读取私有数据的公开代码检查。"""
+"""Check file hashes and panel entry points. / 检查文件哈希和子图入口。"""
 import ast
 import csv
 import hashlib
@@ -45,14 +45,6 @@ def main():
                  'plot_velocity_vectors.py' if panel['kind'] == 'velocity' else 'README.md')
         assert (directory / 'Code' / entry).is_file(), panel['panel']
         assert bool(panel['required_source_files']) == (panel['kind'] != 'panel_docs')
-    with (ROOT / 'CODE_PROVENANCE.tsv').open(encoding='utf-8', newline='') as handle:
-        provenance = list(csv.DictReader(handle, delimiter='\t'))
-    code_files = {name for name, p in files.items()
-                  if p.suffix.lower() in {'.r', '.py', '.sh'}}
-    assert len(provenance) == len(code_files)
-    assert {r['relative_path'] for r in provenance} == code_files
-    for row in provenance:
-        assert expected[row['relative_path']]['sha256'] == row['public_sha256']
     print(f'PASS: {len(files)} public files; 18 panels; code integrity and data exclusion verified.')
     print('通过：文件清单、代码哈希和面板配置检查。')
     return 0

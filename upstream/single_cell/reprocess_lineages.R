@@ -55,9 +55,9 @@ build_lineage <- function(ref_file, label, panel) {
   write.csv(as.data.frame.matrix(overlap), file.path(out, paste0(panel, "_clusters.csv")))
   p <- ggplot(d, aes(UMAP1, UMAP2, colour = archived_subtype)) +
     geom_point(size = 0.4) + coord_equal() + theme_classic() +
-    labs(title = paste(panel, "new UMAP from archived cohort counts"), colour = "Archived subtype")
+    labs(title = paste(panel, "UMAP"), colour = "Cell subtype")
   ggsave(file.path(out, paste0(panel, "_fresh_umap.png")), p, width = 9, height = 7, dpi = 150, bg = "white")
-  # A fresh cluster receives a historical biological name only when the
+  # Transfer cell-type labels only when the
   # partition agrees exactly, allowing a permutation of numeric cluster IDs.
   exact_partition <- all(rowSums(overlap > 0) == 1L) && all(colSums(overlap > 0) == 1L)
   if (exact_partition) {

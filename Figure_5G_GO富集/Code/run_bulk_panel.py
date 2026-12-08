@@ -17,13 +17,13 @@ def main(panel):
     parser = argparse.ArgumentParser(
         description=f"Figure {panel}: enrichment from counts / 从计数计算富集和绘图")
     parser.add_argument("mode", choices=["geo", "featurecounts"],
-                        help="GEO transcript counts or independent gene counts / GEO 转录本计数或独立基因计数")
+                        help="GEO transcript counts or featureCounts gene counts / GEO 转录本计数或 featureCounts 基因计数")
     parser.add_argument("--geo-data", type=Path, required=True,
                         help="Directory containing both GSE316624 GEO .gz files / 两个 GEO 压缩文件所在目录")
     parser.add_argument("--output", type=Path, required=True,
                         help="New output directory for this panel / 此子图的新输出目录")
     parser.add_argument("--run-manifest", type=Path,
-                        help="GEO_ENA_runs.tsv for featurecounts mode / 独立计数所需的文库编号映射表")
+                        help="GEO_ENA_runs.tsv for featurecounts mode / featurecounts 模式的文库编号映射表")
     parser.add_argument("--counts-root", type=Path,
                         help="Contains <SRR>/gene_counts.tsv for each of 12 libraries / 12 个文库的计数目录")
     parser.add_argument("--repository", type=Path, default=Path(__file__).resolve().parents[2],

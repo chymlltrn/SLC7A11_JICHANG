@@ -1,20 +1,15 @@
-# Figure 5B 运行说明 / Run guide
+# Figure 5B · T-cell subtype proportions / T 细胞亚型比例
 
-从本子图的 Code 目录运行以下命令。所有输入由调用者提供。
-Run these commands from this panel’s Code directory using your own authorized copies of the inputs.
+从本目录运行。将三个 RDS 路径替换为全细胞、巨噬细胞和 T 细胞的注释 Seurat 对象。使用空的 `results/` 目录。
+Run from this directory with the paths to the annotated all-cell, macrophage and T-cell Seurat objects and an empty `results/` directory.
 
-[单细胞上游流程 / Single-cell workflow](../../upstream/single_cell/README.md)
+依赖 / Requirements: R (Seurat, ggplot2), Python 3 (pandas, NumPy, Matplotlib).
 
-单细胞上游脚本在历史细胞清单上重聚类，并将已核实对应的亚型标注映射到新分群，再逐文库计算比例。Python 入口使用 pandas、NumPy 和 Matplotlib。
-Recluster the retained cells, apply the verified subtype mapping to the new clusters, and calculate subtype counts and proportions for each library. The plotting entry requires pandas, NumPy and Matplotlib.
+`proportion` 是各亚型占该文库全部 T 细胞的百分比。将列名改为作图脚本所需的 `proportion_percent`，绘制 C1 和 T2。
+The `proportion` column holds each subtype’s percentage of all T cells in its library. Rename it to `proportion_percent` before plotting C1 and T2.
 
-```sh
-ALL=/path/to/annotated_scRNAsub_harmony.rds
-MAC=/path/to/Macrophages_final_annotated.rds
-TCELL=/path/to/T_cells_final_annotated.rds
-Rscript ../../upstream/single_cell/reprocess_lineages.R "$ALL" "$MAC" "$TCELL" results_fresh
-python3 plot_individual_libraries.py --input results_fresh/Figure5B_from_new_clusters.csv --output results_fresh/Figure_5B_C1_T2.png
+```bash
+Rscript ../../upstream/single_cell/figures_from_annotated_objects.R ALL.rds MACROPHAGES.rds T_CELLS.rds results
+python3 -c 'import pandas as pd; pd.read_csv("results/Figure_5B_all_six.csv").rename(columns={"proportion": "proportion_percent"}, errors="raise").to_csv("results/Figure_5B_plot.csv", index=False)'
+python3 plot_individual_libraries.py --input results/Figure_5B_plot.csv --output results/Figure5B_C1_T2.png
 ```
-
-该入口展示个体文库 C1 和 T2 的亚型比例，与稿图柱高相符。两组各三库均值与稿图柱高存在差异，生成图按个体文库标注。
-The C1 and T2 library proportions match the displayed bars. Means across the three libraries in each condition differ from the published bar heights. The plot labels the two individual libraries.

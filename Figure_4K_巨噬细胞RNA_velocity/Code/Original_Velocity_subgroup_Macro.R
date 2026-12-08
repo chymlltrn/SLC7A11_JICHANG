@@ -326,22 +326,22 @@ if (has_group) {
     rvel_A <- compute_and_plot_velocity_subset(
       seu, emat_all, nmat_all, cells_A, emb_umap,
       outfile = file.path(outdir, glue("velocity_umap_group_{levs_g[1]}_CALC.pdf")),
-      title   = glue("Velocity (独立拟合) — {levs_g[1]}")
+      title   = glue("Velocity (组内拟合) — {levs_g[1]}")
     )
     saveRDS(rvel_A, file.path(outdir, glue("velocity_rvel_group_{levs_g[1]}.rds")))
   } else {
-    warning(glue("组 {levs_g[1]} 细胞数过少（{length(cells_A)}），跳过独立拟合。"))
+    warning(glue("组 {levs_g[1]} 细胞数过少（{length(cells_A)}），跳过组内拟合。"))
   }
   
   if (length(cells_B) >= 100) {
     rvel_B <- compute_and_plot_velocity_subset(
       seu, emat_all, nmat_all, cells_B, emb_umap,
       outfile = file.path(outdir, glue("velocity_umap_group_{levs_g[2]}_CALC.pdf")),
-      title   = glue("Velocity (独立拟合) — {levs_g[2]}")
+      title   = glue("Velocity (组内拟合) — {levs_g[2]}")
     )
     saveRDS(rvel_B, file.path(outdir, glue("velocity_rvel_group_{levs_g[2]}.rds")))
   } else {
-    warning(glue("组 {levs_g[2]} 细胞数过少（{length(cells_B)}），跳过独立拟合。"))
+    warning(glue("组 {levs_g[2]} 细胞数过少（{length(cells_B)}），跳过组内拟合。"))
   }
 }
 suppressPackageStartupMessages({

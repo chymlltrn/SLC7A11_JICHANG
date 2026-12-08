@@ -1,12 +1,8 @@
 # Figure 4A
 
-[Figure 4A 的代码 / Code for Figure 4A](run_fig4a.sh)
-
-从本目录运行。 / Run from this directory.
+全细胞 UMAP，可使用对象中的坐标或从六个 10x 文库计算坐标。 / Plot the whole-cell UMAP using coordinates in the annotated Seurat object or calculate the embedding from six 10x libraries.
 
 ```sh
-bash run_fig4a.sh saved ANNOTATED.rds OUT
-bash run_fig4a.sh counts SIX_10X_ROOT ANNOTATED.rds NEW_OUT
+bash run_fig4a.sh saved annotated.rds results_saved
+bash run_fig4a.sh counts six_10x_root annotated.rds results_counts
 ```
-
-[输入与环境 / Inputs and environment](../../RUN_GUIDE.md)

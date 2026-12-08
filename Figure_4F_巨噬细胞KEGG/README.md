@@ -1,3 +1,3 @@
 # Figure 4F
 
-[Figure 4F 的代码 / Code for Figure 4F](Code/)。
+[Figure 4F 作图代码 / Plotting code for Figure 4F](Code/)

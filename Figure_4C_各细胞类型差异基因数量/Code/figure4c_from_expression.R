@@ -14,8 +14,8 @@ dir.create(out, recursive = TRUE, showWarnings = FALSE)
 scope <- if (length(args) >= 3L) match.arg(args[3], c("all_six", "C1_T2")) else "all_six"
 all_samples <- c("C1", "C2", "C3", "T1", "T2", "T3")
 if (dir.exists(args[1])) {
-  # Raw-count route. Import only cell IDs and their archived biological assignments.
-  # 从原始计数出发，仅从历史注释表读取条形码、样本和细胞大类。
+  # Read cell IDs and annotations alongside the raw counts.
+  # 读取原始计数及相应的细胞条形码、样本和细胞类型。
   if (length(args) != 4L) stop("For a 10X root, also supply a cell_annotation.csv with cell_id, sample and celltype.")
   annotation <- read.csv(args[4], stringsAsFactors = FALSE)
   stopifnot(all(c("cell_id", "sample", "celltype") %in% names(annotation)), !anyDuplicated(annotation$cell_id))

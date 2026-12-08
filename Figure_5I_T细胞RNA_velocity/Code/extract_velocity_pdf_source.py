@@ -54,17 +54,17 @@ def main():
    provenance={'figure':fig,'group':group,'manuscript_group':'IgG2b' if group=='Control' else 'SLC7A11-Ab',
     'server_source_pdf':f'/data/public_database/Home_data/scRNAseq/1A4_anti/1A4_scRNA/{sub}/{p.name}',
     'server_umap_object':f'/data/public_database/Home_data/scRNAseq/1A4_anti/1A4_scRNA/{kind}_final_annotated.rds',
-    'source_page':len(doc),'source_page_note':'Original PDFs have a blank page 1; plotted result is page 2.',
-    'original_method':'velocyto.R; original scripts Velocity_subgroup_Macro.R / Velocity_subgroup_Tcell.R',
+    'source_page':len(doc),'source_page_note':'Final PDF page',
+    'original_method':'velocyto.R (Velocity_subgroup_Macro.R / Velocity_subgroup_Tcell.R)',
     'server_observed_velocyto_R_version':'0.6',
-    'historical_package_version':'not recorded; the current installed package version does not establish the historical version',
-    'extraction_method':'Historical PDF vector extraction; least-squares affine calibration against all existing Seurat UMAP cell coordinates in exact original cell order.',
+    'historical_package_version':'unrecorded',
+    'extraction_method':'PDF vector extraction with a least-squares affine fit to Seurat UMAP coordinates in cell order.',
     'cell_count':len(cells),'grid_arrow_count':len(rows),'max_affine_residual_pt':float(res.max()),'rms_affine_residual_pt':float(np.sqrt(np.mean(res**2))),
     'affine_equation':'[UMAP1, UMAP2, 1] @ affine_3x2 = [PDF_x_pt, PDF_y_pt]',
     'affine_3x2':affine.tolist(),
-    'precision_note':'PDF arrow coordinates have approximately 0.01-point precision. UMAP endpoints are estimated from the PDF using the inverse affine transformation.',
-    'scope':'Extracts grid arrows, cell points, cluster hulls, and labels from the RNA velocity PDF.',
-    'excluded':'No raw single-cell data, counts/expression matrix, loom, full Seurat, fitted gene-level rvel, new embedding or new velocity fit.'}
+    'precision_note':'PDF precision is about 0.01 pt. The inverse affine transform maps arrow endpoints to UMAP coordinates.',
+    'scope':'PDF grid arrows, cells, cluster hulls and labels',
+    'excluded':'Sequencing, expression and model-fit data'}
    (dst/'provenance_and_calibration.json').write_text(json.dumps(provenance,indent=2))
    summary.append({k:provenance[k] for k in ['figure','group','cell_count','grid_arrow_count','max_affine_residual_pt','rms_affine_residual_pt']})
    shutil.copy2(p,dst/'original_PLOT_only.pdf')

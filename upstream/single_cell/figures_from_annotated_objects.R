@@ -1,5 +1,5 @@
 #!/usr/bin/env Rscript
-# Use archived all-cell and two final lineage objects as analysis inputs.
+# Use the all-cell object and the two annotated lineage objects.
 suppressPackageStartupMessages({library(Seurat); library(ggplot2)})
 args <- commandArgs(TRUE)
 if (length(args) != 4L) stop("Usage: Rscript figures_from_annotated_objects.R all.rds macro.rds T.rds fresh_output_dir")
@@ -19,7 +19,7 @@ export_embedding <- function(x, class_field, sample_field, panel) {
                   cluster=as.character(m$seurat_clusters), UMAP1=e[,1], UMAP2=e[,2])
   write.csv(z,file.path(out,paste0(panel,".csv")),row.names=FALSE)
   fig <- ggplot(z,aes(UMAP1,UMAP2,colour=celltype))+geom_point(size=.26,alpha=.8)+coord_equal()+theme_classic()+
-    guides(colour=guide_legend(override.aes=list(size=2)))+labs(colour="Archived annotation")
+    guides(colour=guide_legend(override.aes=list(size=2)))+labs(colour="Cell type")
   ggsave(file.path(out,paste0(panel,".png")),fig,width=10,height=7,dpi=140)
   z
 }
@@ -37,7 +37,7 @@ composition <- function(z, panel){
   }
   shown <- subset(t,sample %in% c("C1","T2"))
   fig <- ggplot(shown,aes(sample,proportion,fill=celltype))+geom_col()+
-    theme_classic()+labs(y="Within-sample proportion (%)",x="Individual sample", fill="Archived annotation")
+    theme_classic()+labs(y="Within-sample proportion (%)",x="Individual sample", fill="Cell type")
   ggsave(file.path(out,paste0(panel,"_individual_C1_T2.png")),fig,width=9,height=6,dpi=140)
 }
 all_cells <- readRDS(args[1])

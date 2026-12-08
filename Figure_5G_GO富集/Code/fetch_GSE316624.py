@@ -39,7 +39,7 @@ def fetch_inputs(folder):
         target = folder / Path(resource).name
         if target.exists():
             if sha256(target) != expected:
-                raise ValueError(f"Existing file differs from the audited GEO input: {target}")
+                raise ValueError(f"GEO file checksum mismatch: {target}")
         else:
             with tempfile.NamedTemporaryFile(dir=folder, delete=False) as tmp:
                 temporary = Path(tmp.name)

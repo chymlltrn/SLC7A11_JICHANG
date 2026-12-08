@@ -1,11 +1,10 @@
 # Plot directed CellChat networks for the two treatment groups.
 # Usage / 用法: Rscript figure4g_from_weights.R aggregate.rds output_directory
-# Input: the count-derived aggregate.rds OR the private plot-level aggregate RDS.
+# Input: an aggregate CellChat RDS file.
 
 draw_figure4g <- function(aggregate, out) {
   dir.create(out, recursive = TRUE, showWarnings = FALSE)
 
-  # Node colors use the manuscript palette.
   palette <- c("Tumor cell" = "#E10B0E", "Fibroblast" = "#3889DC", "Epithelial" = "#4EE51D",
                "Endothelial" = "#7D38FE", "Macrophage" = "#EF7A13", "T cell" = "#F161FF",
                "NK" = "#AC91FC", "Neutrophil" = "#8D3C09", "DC" = "#5CCFF2",

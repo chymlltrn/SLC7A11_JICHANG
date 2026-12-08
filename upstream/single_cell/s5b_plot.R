@@ -1,5 +1,5 @@
 # Supplementary Figure 5B. Input counts include all 13 annotated cell classes.
-# 补图 5B 以各样本全部 13 类细胞为分母，按稿图顺序展示其中 12 类。
+# 补图 5B 以各样本全部 13 类细胞为分母，按指定顺序展示其中 12 类。
 s5b_plot <- function(sample, celltype, count, denominator) {
   samples <- c("C1", "T2")
   display <- c("Tumor cell", "B cell", "DC", "Endothelial", "Fibroblast", "T cell",

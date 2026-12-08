@@ -1,5 +1,5 @@
 # Rscript audit_velocity_barcodes.R annotated.rds loom_dir outdir
-# Reads cell identifiers only. Compare both matching policies in historical loom order.
+# Compare cell identifier matches in loom file order.
 suppressPackageStartupMessages(library(Seurat))
 a <- commandArgs(trailingOnly = TRUE)
 stopifnot(length(a) == 3)

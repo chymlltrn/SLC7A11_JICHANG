@@ -1,4 +1,4 @@
-# Mouse gene sets from the archived originaldata/1030code.R.
+# Mouse cell-cycle genes and cell-type markers from originaldata/1030code.R.
 s_genes_mouse <- c("Mcm5","Pcna","Tyms","Fen1","Mcm2","Mcm4","Rrm1","Ung","Gins2",
                    "Mcm6","Cdca7","Dtl","Prim1","Uhrf1","Mlf1ip","Hells","Rfc2",
                    "Rpa2","Nasps","Rad51ap1","Gmnn","Wdr76","Slbp","Ccne2","Ubr7",

@@ -1,4 +1,4 @@
-"""Plot Figure 4A from exported coordinates with the manuscript display palette."""
+"""Plot Figure 4A from UMAP coordinates and cell-type labels."""
 import argparse
 from pathlib import Path
 import matplotlib
@@ -16,7 +16,7 @@ names = ["Tumor cell", "Fibroblast", "Epithelial", "Endothelial", "Macrophage", 
 colors = ["#e42b36", "#59e5cf", "#2f75dc", "#eea5a7", "#f37e8a", "#2849b3", "#39cf70",
           "#7395d1", "#85f7b0", "#8d0200", "#63533a", "#a09a87", "#ff5e1c"]
 if set(d["celltype"]) != set(names):
-    raise ValueError("Expected all 13 archived annotation labels")
+    raise ValueError("Expected all 13 cell-type labels")
 fig=plt.figure(figsize=(8.85,5.70));ax=fig.add_axes([.10,.10,.665,.79])
 palette = dict(zip(names, colors))
 ax.scatter(d.UMAP1,d.UMAP2,s=2.15,c=d.celltype.map(palette).tolist(),edgecolors="none",rasterized=True)

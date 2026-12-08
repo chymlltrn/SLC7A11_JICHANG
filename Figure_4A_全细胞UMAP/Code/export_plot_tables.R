@@ -134,13 +134,13 @@ for (objname in c("T_cells", "Macrophages")) {
     x <- sample_counts(samples, labels, sample_levels = c("C1","C2","C3","T1","T2","T3"))
     x$group <- ifelse(grepl("^C", x$sample), "Control", "1A4_Antibody")
     x$source_sample_field <- sample_field; x$source_celltype_field <- class_field
-    x$provenance <- "derived_from_saved_object_no_original_plot_script"
+    x$provenance <- "derived_from_seurat_metadata"
     write_table(x, paste0(objname, "_per_sample_celltype_counts_proportions.csv"))
     gs <- aggregate(x[, c("proportion_fraction", "proportion_percent")],
       by = list(group = x$group, celltype = x$celltype), FUN = mean)
     names(gs)[3:4] <- c("mean_sample_proportion_fraction", "mean_sample_proportion_percent")
     gs$n_samples <- 3L; gs$sample_denominator <- paste0(objname, " within each sample")
-    gs$provenance <- "derived_from_saved_object_no_original_plot_script"
+    gs$provenance <- "derived_from_seurat_metadata"
     write_table(gs, paste0(objname, "_group_mean_of_sample_proportions.csv"))
     cat("GROUP_TABLE", objname, "sample_field", sample_field, "class_field", class_field, "\n")
   } else cat("GROUP_TABLE_NOT_EXPORTED", objname, "sample_field", sample_field, "class_fields", has_class, "\n")

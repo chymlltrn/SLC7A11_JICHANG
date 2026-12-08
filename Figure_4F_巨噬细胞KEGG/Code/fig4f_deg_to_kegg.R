@@ -1,6 +1,6 @@
 #!/usr/bin/env Rscript
 # Mouse KEGG overrepresentation analysis and comparison with the displayed terms.
-# 小鼠KEGG过度富集分析，先计算所有通路，再核对图中展示的通路。
+# 小鼠 KEGG 过度富集分析先检验全部通路，再筛选绘图通路。
 args <- commandArgs(trailingOnly = TRUE)
 if (length(args) != 3L) stop("Expected: <macrophage_wilcoxon.csv> <reference directory> <output>")
 suppressPackageStartupMessages({
@@ -37,13 +37,13 @@ ora <- enricher(genes, pAdjustMethod = "BH", pvalueCutoff = .05, qvalueCutoff = 
 if (is.null(ora)) stop("No KEGG terms tested")
 all <- ora@result
 passing <- as.data.frame(ora)
-# Rank every tested pathway before matching the manuscript's displayed subset.
+# Rank all tested pathways before selecting those shown in the figure.
 all$pvalue_rank_all <- rank(all$pvalue, ties.method = "min")
 all$BH_rank_all <- rank(all$p.adjust, ties.method = "min")
 passing <- all[all$ID %in% passing$ID, , drop = FALSE]
 write.csv(all, file.path(out, "all_tested_pathways.csv"), row.names = FALSE)
 write.csv(passing, file.path(out, "all_passing_pathways.csv"), row.names = FALSE)
-# Select the manuscript pathways for display after testing the complete pathway set.
+# Test the complete pathway set before selecting pathways for the plot.
 displayed <- c("mmu04612","mmu05320","mmu04514","mmu04672","mmu04668","mmu04621","mmu04061",
                "mmu04620","mmu04144","mmu04217","mmu04062","mmu04216","mmu04064","mmu04060")
 names_by_id <- setNames(terms$V2, terms$V1)
@@ -70,12 +70,12 @@ if (!nrow(plot_data)) {
     labs(x = "Gene ratio", y = NULL, fill = expression(-log[10](italic(P)))) + theme_bw(base_size = 10)
 }
 fig <- fig + labs(title = "Mouse macrophage KEGG overrepresentation",
-                  subtitle = sprintf("SLC7A11-Ab vs IgG2b | %d of %d manuscript pathways pass", nrow(plot_data), nrow(view)))
+                  subtitle = sprintf("SLC7A11-Ab vs IgG2b | %d of %d selected pathways pass", nrow(plot_data), nrow(view)))
 ggsave(file.path(out, "figure4F_kegg.pdf"), fig, width = 10, height = 6.5)
 ggsave(file.path(out, "figure4F_kegg.png"), fig, width = 10, height = 6.5, dpi = 150)
 writeLines(c(sprintf("DE symbols: %d; matched symbols: %d; distinct Entrez IDs: %d",
                      length(symbols), length(unique(sig_map$symbol)), length(genes)),
-             sprintf("KEGG tested: %d; pass: %d; manuscript terms passing: %d/%d",
+             sprintf("KEGG tested: %d; pass: %d; selected terms passing: %d/%d",
                      nrow(all), nrow(passing), nrow(plot_data), nrow(view))),
            file.path(out, "enrichment_summary.txt"))
 writeLines(capture.output(sessionInfo()), file.path(out, "kegg_session.txt"))

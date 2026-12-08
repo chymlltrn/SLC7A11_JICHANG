@@ -121,7 +121,7 @@ def main():
     p.add_argument("--fastqc", default="fastqc", help="Path to the FastQC 0.12.1 executable")
     p.add_argument("--jobs", type=int, default=2, help="Number of FASTQ files analyzed concurrently")
     p.add_argument("--wait-for-downloads", type=int, default=0,
-                   help="Seconds to wait for independently downloaded files (atomic rename on completion)")
+                   help="Seconds to wait for downloaded files (atomic rename on completion)")
     args = p.parse_args()
     if args.jobs < 1 or args.wait_for_downloads < 0:
         p.error("--jobs must be positive and --wait-for-downloads must be nonnegative")

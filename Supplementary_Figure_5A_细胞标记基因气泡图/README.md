@@ -1,3 +1,3 @@
 # Supplementary Figure 5A
 
-[Supplementary Figure 5A 的代码 / Code for Supplementary Figure 5A](Code/)。
+[Supplementary Figure 5A 作图代码 / Plotting code for Supplementary Figure 5A](Code/)

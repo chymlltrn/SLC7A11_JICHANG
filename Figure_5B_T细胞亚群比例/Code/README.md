@@ -1,3 +1,3 @@
-# Figure 5B
+# Figure 5B · T-cell subtype proportions / T 细胞亚型比例
 
-[Figure 5B 的代码 / Code for Figure 5B](plot_individual_libraries.py) · [运行说明 / Run guide](RUN.md)
+[plot_individual_libraries.py](plot_individual_libraries.py) · [运行说明 / Run guide](RUN.md)

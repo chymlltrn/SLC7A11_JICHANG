@@ -1,3 +1,3 @@
 # Figure 4K
 
-[Figure 4K 的代码 / Code for Figure 4K](Code/)。
+[Figure 4K 作图代码 / Plotting code for Figure 4K](Code/)
