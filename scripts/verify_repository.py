@@ -27,7 +27,7 @@ def main():
         assert hashlib.sha256(path.read_bytes()).hexdigest() == row['sha256'], 'Hash mismatch: ' + name
         assert not path.is_symlink(), 'No symlinks in the public package: ' + name
         assert not prohibited.intersection(path.relative_to(ROOT).parts), 'Private directory: ' + name
-        assert (path.suffix.lower() in allowed_suffixes or name in {'.gitignore', 'scripts/panels.json'}), 'Unapproved file type: ' + name
+        assert (path.suffix.lower() in allowed_suffixes or name in {'.gitignore', 'scripts/panels.json', 'Figure_4E_巨噬细胞M1_M2评分/Code/biomart_query.xml'}), 'Unapproved file type: ' + name
         assert path.stat().st_size < 100_000, 'Unexpectedly large public text file: ' + name
         content = path.read_text(encoding='utf-8')
         assert not any(pattern.search(content) for pattern in patterns), 'Credential pattern: ' + name

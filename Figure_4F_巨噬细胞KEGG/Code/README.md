@@ -1,3 +1,3 @@
-# Figure 4F · 巨噬细胞 KEGG 富集 / Macrophage KEGG enrichment
+# Figure 4F
 
-[子图说明 / Panel details](../README.md)
+[Figure 4F 的代码 / Code for Figure 4F](run_fig4f.sh) · [运行说明 / Run guide](../RUN.md)

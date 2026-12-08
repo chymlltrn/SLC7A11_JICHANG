@@ -66,9 +66,9 @@ Within each major cell type, `FindMarkers` compares cells from T1/T2/T3 with cel
 
 ## Independent rerun results / 独立复算结果
 
-The six raw matrices contain 72,231 barcodes. After QC, all RNA counts for 32,136 genes in 71,027 retained cells match the archive. With the archived cell partition, newly normalized counts reproduce all three S5A statistics for every one of the 1,092 gene–cluster combinations. With clustering estimated anew, the current runtime yields 29 clusters compared with 28 archived clusters (adjusted Rand index 0.763185). The independently computed all-cell embedding and partition are provided as reanalysis outputs. The archived-object entry point preserves the manuscript coordinates.
+The six raw matrices contain 72,231 barcodes. After QC, all RNA counts for 32,136 genes in 71,027 retained cells match the archive. With the archived cell partition, newly normalized counts reproduce all three S5A statistics for every one of the 1,092 gene–cluster combinations. With clustering estimated anew, an earlier run yielded 29 clusters compared with 28 archived clusters (adjusted Rand index 0.763185). The independently computed all-cell embedding and partition are provided as reanalysis outputs. The archived-object entry point preserves the manuscript coordinates.
 
-从六套矩阵按相同 QC 得到历史细胞清单并逐项验证 RNA 计数。采用历史分簇时，S5A 的三个统计量精确一致。当前软件重新聚类得到 29 簇，归档为 28 簇，调整兰德指数为 0.763185。
+从六套矩阵按相同 QC 得到历史细胞清单并逐项验证 RNA 计数。采用历史分簇时，S5A 的三个统计量精确一致。此前一次独立重聚类得到 29 簇，归档为 28 簇，调整兰德指数为 0.763185。
 
 Both lineage reruns recover exactly the archived cluster membership up to cluster numbering (adjusted Rand index 1 for each) and the same 2,000 variable genes. The macrophage run yields eight clusters; the T-cell run yields ten computational clusters with nine biological labels, including two clusters annotated CD8_Tex. The newly estimated UMAP coordinates differ from the archived coordinates. The per-panel redraw scripts use the saved coordinates for the manuscript embedding.
 

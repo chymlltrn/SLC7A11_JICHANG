@@ -1,44 +1,47 @@
-# 运行说明 / Run guide
+# Reproducing the analyses and plots / 分析与复绘指南
 
-## 数据分析入口 / Analysis entry points
+Use the README and `Code/` folder for each of the 18 panels. The public code supports archived plot-input replay and independent reanalysis. A code path may run to completion even when its output differs from the submitted panel. The verification table reports numerical agreement separately for each panel. [Panel verification](CODE_AVAILABILITY.md) · [Input access](DATA_AVAILABILITY.md)
 
-从公开整数计数计算 5G/H、从六样本计数重跑单细胞流程及各子图对照结果，见 [逐图复核](CODE_AVAILABILITY.md)。The panel inventory links the upstream analyses and records what each run reproduced. [Panel results](CODE_AVAILABILITY.md)
+18 个子图各有 README 和 `Code/`。先按子图选择从归档作图表重绘，或从计数、注释对象等上游材料重新分析。流程能运行至出图与结果是否吻合稿图，需要分别核对。[逐图核验表](CODE_AVAILABILITY.md) · [输入材料及权限](DATA_AVAILABILITY.md)
 
-## 归档作图输入启动器 / Plot-input launcher
+## Upstream analysis entry points / 上游入口
 
-`--set all` 重绘有归档作图输入的 13 个子图，共 15 条命令。4B、4E、4F、5G、5H 的状态及独立运行方式见各自子图页面。The `all` set covers 13 panels with archived plot inputs through 15 commands. For 4B, 4E, 4F, 5G and 5H consult the individual panel pages.
+| Workflow / 流程 | Required inputs and guide / 所需输入及指南 |
+|---|---|
+| Single-cell expression and lineage analysis / 单细胞表达与谱系分析 | Six 10x matrices, archived annotations and retained lineage cell IDs. GSE316623 supplies C1 and T2. The four additional matrices and archived objects are laboratory inputs. / 六套 10x 矩阵、历史注释及终版谱系细胞名单。GSE316623 提供 C1、T2，其余四库和归档对象由课题组保存。[Single-cell guide / 单细胞指南](upstream/single_cell/README.md) |
+| CellChat (4D/G/H/I) | Six-library expression and archived cell identities. Re-estimate condition-specific networks from counts or re-aggregate archived communication probabilities. / 从六库表达与归档注释重推分组网络，也可从归档通讯概率重新汇总。[CellChat guide / 通讯分析](upstream/cellchat/README.md) |
+| Macrophage scores (4E) / 巨噬细胞评分 | Six-library RNA counts, final macrophage IDs and versioned gene sets. In the primary MSigDB analysis, score the whole object and restrict to the retained cells before testing. The code also tests GSE5099 orthologues and alternative cell backgrounds. / 主方案从六库计数和归档细胞名单计算全细胞背景的 MSigDB 评分，随后提取终版巨噬细胞检验。另可检验 GSE5099 同源基因集与不同评分背景。[4E README](Figure_4E_巨噬细胞M1_M2评分/README.md) · [4E Code](Figure_4E_巨噬细胞M1_M2评分/Code/) |
+| Velocity (4K, 5I) | Six loom files and archived lineage embeddings. Run historical and strictly within-library barcode matching separately. / 需六库 loom 和归档谱系嵌入，分别运行历史条码规则和同库严格匹配。[Velocity guide / 速度分析](upstream/velocity/README.md) |
+| Human bulk RNA-seq (5G/H) / 人 bulk RNA-seq | All 12 libraries are registered under GSE316624. Start with deposited transcript counts or generate fragment counts from paired FASTQ. Both routes use DESeq2 followed by GO/KEGG analysis. / 12 库均登记于 GSE316624。可从入库转录本整数计数出发，也可从双端 FASTQ 生成片段计数，再进行 DESeq2 及 GO/KEGG 分析。[GEO route / GEO 计数](Figure_5G_GO富集/Code/README_reproduce_figure5_GH.md) · [FASTQ QC](upstream/bulk_fastqc/README.md) · [Alignment and counts / 比对与计数](upstream/bulk_alignment/README.md) · [Fragment counts to figures / 从片段计数到图](upstream/bulk_alignment/README_gene_counts.md) |
 
-从仓库根目录运行。`--panel` 可指定一个或多个子图。`core` 运行 UMAP、差异基因计数、细胞组成、标记基因和 RNA velocity 图。`cellchat` 运行图 4D、4G、4H 和 4I。`all` 运行这两组。
+The six-library run retained 71,027 of 72,231 cell barcodes, with 32,136 genes. Counts matched the archived all-cell object. The recovered script calculated cell-cycle scores and scaled expression without regression covariates. The preprint describes regression. Independent clustering in the latest server run gave 27 clusters (28 archived, adjusted Rand index 0.719). An earlier run reported 29 clusters and 0.763. To reproduce saved positions or S5A statistics for the original 28-cluster partition, supply the archived embedding or cluster assignments as appropriate.
 
-Run from the repository root. Repeat `--panel` to select multiple panels. The `core` set draws UMAP, differential gene count, cell composition, marker gene, and RNA velocity panels. The `cellchat` set draws Figures 4D, 4G, 4H, and 4I. The `all` set runs both groups.
+六库输入有 72,231 个条码，质控后保留 71,027 个细胞和 32,136 个基因，计数与归档对象一致。找回的脚本计算了细胞周期分数，随后缩放表达时未指定回归变量；预印本方法提到回归。本轮服务器独立聚类得到 27 簇，归档 28 簇，调整兰德指数为 0.719。此前一次复跑为 29 簇，调整兰德指数为 0.763。复绘保存点位需归档嵌入，复算 S5A 原 28 簇的统计量需归档分簇。
+
+## Launcher for archived plot inputs / 从归档作图输入重绘
+
+From the repository root, run the launcher with Python 3. Its `all` set covers 13 panels through 15 commands. Use the individual panel guides for the independent analyses of 4B, 4E, 4F, 5G and 5H. The available plot tables are held separately. Supply the input root with `--data-root` or `SLC7A11_SOURCE_DATA_ROOT`, retaining the `<panel-directory>/Source_data/` layout.
+
+在仓库根目录用 Python 3 运行启动器。`all` 通过 15 条命令重绘有归档输入的 13 个子图。4B、4E、4F、5G、5H 的独立分析入口见各子图 README。现存作图表另存于私有档案。通过 `--data-root` 或 `SLC7A11_SOURCE_DATA_ROOT` 指定输入根目录，并保留 `<子图目录>/Source_data/` 层级。
 
 ```bash
+python3 scripts/reproduce_figures.py --set all --dry-run
 python3 scripts/reproduce_figures.py --panel Figure_4H --data-root "/path/to/source-data"
 python3 scripts/reproduce_figures.py --set core --data-root "/path/to/source-data"
 python3 scripts/reproduce_figures.py --set cellchat --data-root "/path/to/source-data"
-python3 scripts/reproduce_figures.py --set all --dry-run
 ```
 
-启动器需要 Python 3。4G 使用 R 自带图形包。其他 R 绘图入口使用 ggplot2，4D、4H、4I 还需要 CellChat 2.1.2。RNA velocity 矢量图使用 Python 标准库。通过 `--data-root` 或 `SLC7A11_SOURCE_DATA_ROOT` 指定输入根目录，在该目录下保留各面板的 `<子图目录>/Source_data/` 结构。通过 `--rscript` 指定 Rscript 路径，通过 `--out` 指定输出目录。默认输出为 `validation_outputs/`，内含子图文件、运行日志及 `run_status.json`。`--dry-run` 显示命令。
+Use `--panel` repeatedly to select individual panels. R plots use R and ggplot2, and the CellChat panels use CellChat 2.1.2. Velocity vector rendering uses the Python standard library. `--rscript` selects Rscript and `--out` sets the output directory. The default `validation_outputs/` contains plots, logs and `run_status.json`.
 
-The launcher requires Python 3. Figure 4G uses base R graphics. Other R plot entry points use ggplot2. Figures 4D, 4H and 4I additionally require CellChat 2.1.2. RNA velocity vector rendering uses the Python standard library. Set the input root with `--data-root` or `SLC7A11_SOURCE_DATA_ROOT` and keep the `<panel-directory>/Source_data/` layout. Use `--rscript` to choose the Rscript executable and `--out` to choose an output directory. The default `validation_outputs/` directory contains panel files, run logs, and `run_status.json`. Use `--dry-run` to display commands.
+重复指定 `--panel` 可选择多个子图。R 绘图需 R 和 ggplot2，CellChat 图另需 CellChat 2.1.2，速度矢量图使用 Python 标准库。用 `--rscript` 指定 Rscript，`--out` 选择输出目录。默认写入 `validation_outputs/`，其中含图、日志和 `run_status.json`。
 
-## 图 5G、5H 独立重分析 / Independent reanalysis for Figures 5G and 5H
+## Run from public bulk counts / 从公开 bulk 计数运行
 
-[实跑命令、术语重合及参考版本 / Tested commands, agreement and references](Figure_5G_GO富集/Code/README_reproduce_figure5_GH.md)
+From the repository root, download the GSE316624 input files, then run DESeq2 and generate Figures 5G and 5H. Although the GEO filename includes `fpkm`, the script reads its 12 `count.*` integer columns. The output folder contains differential-expression and enrichment tables, plotted rows, PDF/PNG panels and R session information. The independent FASTQ route and its requirements are linked in the table above.
 
-将 [GSE316624](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE316624) 的 `GSE316624_series_matrix.txt.gz` 和 `GSE316624_transcripts_fpkm.txt.gz` 放到 `Figure_5G_GO富集/data/`。使用 R 和 Bioconductor 的 DESeq2。原生 macOS R 用 Quartz，其他系统用 Cairo。脚本运行 CD4 和 CD8 的 DESeq2 处理组与对照组比较，绘制图 5G 的 GO 气泡图和图 5H 的 CD4 KEGG 条形图。
-
-Place `GSE316624_series_matrix.txt.gz` and `GSE316624_transcripts_fpkm.txt.gz` from [GSE316624](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE316624) in `Figure_5G_GO富集/data/`. Use R and Bioconductor DESeq2. Native macOS R uses Quartz, and other systems use Cairo. The independent reanalysis runs treatment-versus-control DESeq2 comparisons for CD4 and CD8, then draws the Figure 5G GO dot plot and the Figure 5H CD4 KEGG bar plot.
+在仓库根目录下载 GSE316624 文件，运行 DESeq2 并绘制 5G、5H。GEO 文件名含 `fpkm`，程序读取其中 12 列 `count.*` 整数计数。输出包括差异与富集表、实际作图行、PDF/PNG 图和 R 环境信息。独立 FASTQ 路线及所需输入见上表。
 
 ```bash
-Rscript --vanilla "Figure_5G_GO富集/Code/reproduce_figure5_GH.R"
+python3 "Figure_5G_GO富集/Code/fetch_GSE316624.py" --run-manifest "validation_outputs/bulk/GEO_ENA_runs.tsv"
+Rscript --vanilla "Figure_5G_GO富集/Code/reproduce_figure5_GH.R" "validation_outputs/bulk"
 ```
-
-统计表、PDF 和 PNG 写入 `Figure_5G_GO富集/Code/output/from_counts/`。 / Tables, PDFs, and PNGs are written to `Figure_5G_GO富集/Code/output/from_counts/`.
-
-## 重跑 12 个原始文库 / Reanalyse the 12 raw libraries
-
-依次下载并运行逐端 FastQC，按 GEO 记载的方法剪切、比对和计数，再从 12 份基因计数计算差异、富集并绘制 5G/H。两个计数入口共用 DESeq2 和绘图函数。各步使用同一份 GEO–ENA 样本对应表。
-
-Download and run FastQC on both mates of each library, trim and align the reads, count fragments, then run differential expression, enrichment and plotting for Figures 5G and 5H. Both count inputs use the same statistics and plotting functions. Carry the same GEO–ENA manifest across steps. [1. Download and FastQC](upstream/bulk_fastqc/README.md) · [2. Align and count](upstream/bulk_alignment/README.md) · [3. Analyse gene counts and draw both figures](upstream/bulk_alignment/README_gene_counts.md)

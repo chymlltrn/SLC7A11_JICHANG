@@ -1,0 +1,53 @@
+#!/usr/bin/env Rscript
+# Recalculate the 4A embedding from six 10x libraries; use saved cell-type labels for coloring.
+# 六文库重新计算 UMAP，使用归档细胞类型着色。
+suppressPackageStartupMessages({library(Seurat);library(harmony);library(ggplot2)})
+args <- commandArgs(TRUE)
+if(length(args)!=3L) stop("Usage: Rscript reprocess_10x.R six_library_parent annotated_reference.rds fresh_output_dir")
+script <- sub("^--file=", "", grep("^--file=", commandArgs(), value=TRUE)[1L])
+source(file.path(dirname(normalizePath(script)), "cell_cycle_genes.R"))
+library_root <- normalizePath(args[1]); reference_path <- normalizePath(args[2]); out <- args[3]
+if(dir.exists(out) && length(list.files(out))) stop("Use a fresh output directory.")
+dir.create(out,recursive=TRUE,showWarnings=FALSE)
+writeLines(capture.output(sessionInfo()),file.path(out,"environment.txt"))
+samples <- c("C1","C2","C3","T1","T2","T3")
+locations <- setNames(file.path(library_root,samples), samples)
+for (d in locations) stopifnot(all(file.exists(file.path(d,c("matrix.mtx.gz","features.tsv.gz","barcodes.tsv.gz")))))
+set.seed(42)
+counts <- Read10X(data.dir=locations)
+barcode_counts <- table(sub("_.*","",colnames(counts)))
+stopifnot(setequal(names(barcode_counts),samples), !anyDuplicated(colnames(counts)))
+options(Seurat.object.assay.version="v3")
+x <- CreateSeuratObject(counts, min.features=200, min.cells=3)
+rm(counts); invisible(gc())
+stopifnot(inherits(x[["RNA"]],"Assay"))
+x[["percent.mt"]] <- PercentageFeatureSet(x,pattern="^mt-")
+x <- subset(x,subset=nFeature_RNA>200 & nFeature_RNA<8000 & percent.mt<15)
+write.csv(data.frame(sample=samples,input_barcodes=as.integer(barcode_counts[samples]),post_qc=as.integer(table(x$orig.ident)[samples])),file.path(out,"qc.csv"),row.names=FALSE)
+message("Post-QC cells: ",ncol(x))
+x <- NormalizeData(x)
+x <- CellCycleScoring(x,s.features=s_genes_mouse,g2m.features=g2m_genes_mouse,set.ident=TRUE)
+x <- FindVariableFeatures(x)
+# The recovered script scores cell cycle, and scales without vars.to.regress.
+x <- ScaleData(x)
+x <- RunPCA(x)
+x <- RunHarmony(x,group.by.vars="orig.ident",lambda=2)
+x <- RunUMAP(x,reduction="harmony",dims=1:25)
+x <- FindNeighbors(x,reduction="harmony",dims=1:25)
+x <- FindClusters(x,resolution=1)
+ref <- readRDS(reference_path)
+labels <- setNames(as.character(ref$ALLTYPE), Cells(ref))
+stopifnot(setequal(Cells(x), names(labels)), !anyNA(labels), !anyDuplicated(names(labels)))
+umap <- Embeddings(x, "umap")
+d <- data.frame(cell_id=Cells(x), sample=x$orig.ident, celltype=unname(labels[Cells(x)]),
+                cluster=as.character(x$seurat_clusters), UMAP1=umap[,1], UMAP2=umap[,2])
+write.csv(d,file.path(out,"Figure_4A.csv"),row.names=FALSE)
+classes <- c("Tumor cell","Fibroblast","Epithelial","Endothelial","Macrophage","T cell",
+             "NK","Neutrophil","DC","B cell","Mast cell","Tuft cell","Monocyte")
+stopifnot(setequal(d$celltype,classes))
+d$celltype <- factor(d$celltype,levels=classes)
+p <- ggplot(d,aes(UMAP1,UMAP2,colour=celltype)) +
+  geom_point(size=.2) + coord_equal() + theme_classic() +
+  guides(colour=guide_legend(override.aes=list(size=2))) + labs(colour="Cell type")
+ggsave(file.path(out,"Figure4A.png"),p,width=9,height=7,dpi=150,bg="white")
+writeLines(capture.output(sessionInfo()),file.path(out,"environment.txt"))
