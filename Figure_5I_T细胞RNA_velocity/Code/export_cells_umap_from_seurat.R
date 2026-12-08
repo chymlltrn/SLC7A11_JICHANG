@@ -1,4 +1,4 @@
-# Read existing UMAP/metadata only; no fitting, expression export or new embedding.
+# Export UMAP coordinates and cell metadata.
 options(stringsAsFactors=FALSE)
 suppressPackageStartupMessages(library(Seurat))
 root<-"/data/public_database/Home_data/scRNAseq/1A4_anti/1A4_scRNA"

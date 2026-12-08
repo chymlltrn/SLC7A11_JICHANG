@@ -1,4 +1,4 @@
-# Recovered mouse marker panel in manuscript order.
+# Mouse marker genes in display order.
 markers<-c(
   "Mki67","Top2a","Birc5",#Tumor cells
   "Col1a2", "Col3a1", "Dcn",#Fibroblasts

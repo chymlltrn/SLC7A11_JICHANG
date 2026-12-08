@@ -1,8 +1,8 @@
 # Raw-read quality control for GSE316624 / GSE316624 原始读段质控
 
-The two scripts retrieve the 24 ENA FASTQs for the 12 human CD4/CD8 RNA-seq libraries and run FastQC 0.12.1 on each mate separately. The sample manifest cross-checks GEO sample titles, SRA experiment accessions and BioSample identifiers. Both the manuscript and the GEO processing record describe FastQC. The historical reference, aligner and quantifier are documented separately in the [bulk analysis guide](../../Figure_5G_GO富集/Code/README_reproduce_figure5_GH.md). [GSE316624](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE316624) · [ENA project PRJNA1403489](https://www.ebi.ac.uk/ena/browser/view/PRJNA1403489) · [FastQC](https://www.bioinformatics.babraham.ac.uk/projects/fastqc/)
+The scripts retrieve the 24 ENA FASTQs for the 12 human CD4/CD8 RNA-seq libraries and run FastQC 0.12.1 on each mate separately. The sample manifest cross-checks GEO sample titles, SRA experiment accessions and BioSample identifiers. Both the manuscript and the GEO processing record describe FastQC. The historical reference, aligner and quantifier are documented separately in the [bulk analysis guide](../../Figure_5G_GO富集/Code/bulk_enrichment.md). [GSE316624](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE316624) · [ENA project PRJNA1403489](https://www.ebi.ac.uk/ena/browser/view/PRJNA1403489) · [FastQC](https://www.bioinformatics.babraham.ac.uk/projects/fastqc/)
 
-这两个脚本下载人 CD4/CD8 T 细胞 12 个文库的 24 份 ENA FASTQ，对双端分别运行 FastQC 0.12.1。样本表交叉核对 GEO 样本名、SRA 实验号和 BioSample 号。稿件与 GEO 对 FastQC 的记载一致。比对与定量方法的差异及可核查的范围见[bulk 分析说明](../../Figure_5G_GO富集/Code/README_reproduce_figure5_GH.md)。
+这两个脚本下载人 CD4/CD8 T 细胞 12 个文库的 24 份 ENA FASTQ，对双端分别运行 FastQC 0.12.1。样本表交叉核对 GEO 样本名、SRA 实验号和 BioSample 号。稿件与 GEO 对 FastQC 的记载一致。比对与定量方法的差异及可核查的范围见[bulk 分析说明](../../Figure_5G_GO富集/Code/bulk_enrichment.md)。
 
 ## Run / 运行
 

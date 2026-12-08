@@ -1,11 +1,8 @@
-# Plot both fitted conditions. Called by run_velocity.R.
-## ========================= 仅绘图：两个 group 的 velocity 可视化（顺序配色版） =========================
-## 依赖：seu, emb_umap, outdir, group_col, idents_col 已在上文定义
+# Plot the fitted velocities on the lineage UMAP.
 suppressPackageStartupMessages({
   library(glue); library(scales)
 })
 
-## ---------- 0) 固定的颜色面板（按顺序循环分配；不与名称匹配） ----------
 celltype_l4_levels <- c("Tumor", "Macrophage","Monocyte",
                         "TA Cell", "T cell","B cell",
                         "Neutrophil", "Epithelial","NK", "Fibroblast","Endothelial", "Mast",
@@ -14,7 +11,6 @@ celltype_l4_colors <- c("#E64B35FF", "#4DBBD5FF","#2F70AF", "#F1BAA1", "#F39B7FF
                         "#3C5488FF", "#00A087FF", "#8491B4FF", "#91D1C2FF", "#AA1803",
                         "#7E6148FF", "#B09C85FF", "black")
 
-## ---------- 1) 辅助函数（标签/凸包按给定 col_map 着色；不做名称匹配） ----------
 if (!exists("label_clusters_on_embedding")) {
   label_clusters_on_embedding <- function(emb, clusters, cex = 0.95,
                                           col_map = NULL, default_col = "#2B2B2B") {
@@ -56,64 +52,53 @@ if (!exists("draw_cluster_hulls")) {
   }
 }
 
-## ---------- 2) 选择“亚群注释”来源 ----------
 stopifnot(group_col %in% colnames(seu@meta.data))
 if (exists("idents_col") && is.character(idents_col) && idents_col %in% colnames(seu@meta.data)) {
-  cluster_labels <- as.character(seu@meta.data[[idents_col]])   # 你的 Macrophage 亚群注释列
+  cluster_labels <- as.character(seu@meta.data[[idents_col]])
 } else {
-  cluster_labels <- as.character(Idents(seu))                    # 或者用 active.ident
+  cluster_labels <- as.character(Idents(seu))
 }
 names(cluster_labels) <- Cells(seu)
 
-## ---------- 3) 基于“亚群的 factor 顺序”构建顺序配色映射 ----------
-## 说明：不和名称匹配，直接按 levels 顺序把 celltype_l4_colors 轮流分给各亚群
-levs_all <- levels(factor(cluster_labels))  # 保留原有 factor 顺序（建议你在上游就把 Idents 的 levels 排好）
+# Assign colors in factor-level order.
+levs_all <- levels(factor(cluster_labels))
 pal_for_clusters <- setNames(
   rep(celltype_l4_colors, length.out = length(levs_all)),
   levs_all
 )
 
-## 是否让“文字标签颜色”使用 panel（TRUE）或统一色（FALSE）
 label_use_palette <- TRUE
 label_default_col <- "#2B2B2B"
-## 文字描边（无依赖版）：先画一圈黑边，再画彩色正字
 text_stroke <- function(x, y, labels,
-                        col,                  # 正文字颜色
+                        col,
                         cex = 0.95, font = 2,
-                        stroke_col = "black", # 描边颜色
-                        stroke = 0.9,         # 描边粗细（相对，调这一个就行）
+                        stroke_col = "black",
+                        stroke = 0.9,
                         ...) {
-  # 根据字符尺寸自适应偏移，确保不同设备上粗细一致
   dx <- strwidth("W",  cex = cex) * stroke / 25
   dy <- strheight("W", cex = cex) * stroke / 25
   offs <- rbind(
     c(-1, 0), c(1, 0), c(0, -1), c(0, 1),
     c(-1,-1), c(-1, 1), c(1,-1), c(1, 1)
   )
-  # 允许越界描边（比如刚好在边上）
   old_xpd <- par("xpd"); on.exit(par(xpd = old_xpd), add = TRUE); par(xpd = NA)
   apply(offs, 1, function(o)
     text(x + o[1]*dx, y + o[2]*dy, labels, cex = cex, font = font,
          col = stroke_col, ...))
-  # 正字覆盖
   text(x, y, labels, cex = cex, font = font, col = col, ...)
 }
 
-## 每个细胞的点颜色（弱化显示，但仍与亚群对应）
 cols_per_cell <- setNames(unname(pal_for_clusters[cluster_labels]), Cells(seu))
 
-## ---------- 4) 可调视觉参数 ----------
-cell_alpha  <- 0.3   # 点透明度（0~1）
-cell_cex    <- 0.25    # 点大小
-arrow_scale <- 3.0    # 箭头长度缩放
-arrow_lwd   <- 1    # 箭头线宽
-grid_n      <- 30     # 箭头网格密度
-min_mass    <- 0.35   # 网格最小细胞质量阈值
+cell_alpha  <- 0.3
+cell_cex    <- 0.25
+arrow_scale <- 3.0
+arrow_lwd   <- 1
+grid_n      <- 30
+min_mass    <- 0.35
 
-## —— 工具：透明度包装（避免依赖 scales）——
 alpha_col <- function(col, alpha = 1) grDevices::adjustcolor(col, alpha.f = alpha)
 
-## —— 工具：对过浅的颜色自动加深（提高清晰度）——
 safe_darken_col <- function(cols, factor = 0.8, min_lum = 0.65) {
   cols <- as.character(cols)
   vapply(cols, function(cl) {
@@ -127,7 +112,6 @@ safe_darken_col <- function(cols, factor = 0.8, min_lum = 0.65) {
   }, FUN.VALUE = character(1))
 }
 
-## —— 工具：简单“排斥”算法，避免标签重叠（基于文本包围盒）——
 repel_labels <- function(x, y, labels, cex = 0.95, max_iter = 200, step = 0.02, margin = 0.01) {
   stopifnot(length(x) == length(y), length(labels) == length(x))
   xy <- cbind(x, y)
@@ -151,14 +135,12 @@ repel_labels <- function(x, y, labels, cex = 0.95, max_iter = 200, step = 0.02, 
       }
     }
     if (!moved) break
-    ## 保持在绘图区内，留一点边距
     xy[,1] <- pmin(pmax(xy[,1], usr[1] + margin * dx), usr[2] - margin * dx)
     xy[,2] <- pmin(pmax(xy[,2], usr[3] + margin * dy), usr[4] - margin * dy)
   }
   xy
 }
 
-## ---------- 5) 遍历 group 绘图（修复轴范围/裁切/空level/箭头位置） ----------
 grp_vals <- as.character(seu@meta.data[[group_col]])
 levs_g   <- sort(unique(grp_vals))
 
@@ -170,18 +152,15 @@ for (g in levs_g) {
   }
   emb_g <- emb_umap[cells_g, , drop = FALSE]
 
-  ## 统一坐标范围：extendrange + 适度留白（避免裁切）
   xr  <- range(emb_g[,1]); yr <- range(emb_g[,2])
   pad <- 0.1
   xlim <- extendrange(xr, f = pad)
   ylim <- extendrange(yr, f = pad)
 
-  ## 设备尺寸根据纵横比自适应
   asp <- diff(ylim) / diff(xlim)
   W <- 7
   H <- max(6, W * asp)
 
-  ## 读入/选择 rvel
   safe_g  <- gsub("[^A-Za-z0-9._-]", "_", g)
   rvel_fp <- file.path(outdir, glue("velocity_rvel_group_{safe_g}.rds"))
   if (!file.exists(rvel_fp)) {
@@ -194,31 +173,26 @@ for (g in levs_g) {
     rvel_use <- readRDS(rvel_fp)
   }
 
-  ## 该组内实际出现的亚群 + 颜色映射（去掉空 level 防止 NA 质心）
   cl_g0      <- factor(cluster_labels[cells_g], levels = levs_all)
   cl_g       <- droplevels(cl_g0)
   levs_here  <- levels(cl_g)
   pal_g_map  <- pal_for_clusters[levs_here]
 
-  ## 出图：先开空画布（固定坐标系），再叠 velocity/点/凸包/标签
   pdf(file.path(outdir, glue("velocity_umap_group_{safe_g}_PLOT_only.pdf")),
       width = W, height = H, pointsize = 12)
 
-  ## 固定坐标，不要额外扩展；留出适中的边距
   par(xaxt = "n", yaxt = "n", bty = "n",
       xaxs = "i", yaxs = "i",
       mar  = c(4.5, 4.5, 2.0, 2.0))
 
-  ## 空面板，锁定坐标范围
   plot(NA, NA, type = "n", xlim = xlim, ylim = ylim, xlab = "", ylab = "", axes = FALSE)
 
-  ## 背景 velocity（与面板使用完全一致的 xlim/ylim）
   velocyto.R::show.velocity.on.embedding.cor(n.cores = cores,
     emb = emb_g,
     vel = rvel_use,
     n = 200,
     scale = "sqrt",
-    cell.colors = alpha_col(pal_for_clusters[as.character(cl_g)], alpha = 0.0), # 我们自己叠点
+    cell.colors = alpha_col(pal_for_clusters[as.character(cl_g)], alpha = 0.0),
     cex = cell_cex,
     arrow.scale = arrow_scale,
     show.grid.flow = TRUE,
@@ -230,7 +204,6 @@ for (g in levs_g) {
     main = glue("Velocity on UMAP — {g}（Macrophage 亚群，顺序配色）")
   )
 
-  ## 叠点（圈+填充同色系）
   cols_core   <- pal_for_clusters[as.character(cl_g)]
   cols_border <- alpha_col(safe_darken_col(cols_core, factor = 0.8, min_lum = 0.70), alpha = 0.65)
   cols_fill   <- alpha_col(cols_core, alpha = max(0.22, cell_alpha * 1.5))
@@ -239,7 +212,6 @@ for (g in levs_g) {
          pch = 21, cex = cell_cex,
          col = cols_border, bg = cols_fill, lwd = 0.2)
 
-  ## 凸包（只遍历真实出现的 level）
   for (lev in levs_here) {
     idx <- which(cl_g == lev)
     if (length(idx) >= 3) {
@@ -252,7 +224,7 @@ for (g in levs_g) {
     }
   }
 
-  ## 标签（质心 -> 排斥 -> 描边）
+  # Place labels at cluster centers and adjust overlapping boxes.
   centers <- t(sapply(levs_here, function(lev) colMeans(emb_g[cl_g == lev, , drop = FALSE])))
   rownames(centers) <- levs_here
 
@@ -271,7 +243,7 @@ for (g in levs_g) {
               col = label_cols[rownames(centers)],
               stroke_col = "black", stroke = 1.0)
 
-  ## 轴向小箭头：移到绘图区“内侧”3%，避免被 PDF 裁掉
+  # Inset the axis indicators to avoid clipping.
   x0 <- xlim[1] + 0.03 * dx
   y0 <- ylim[1] + 0.03 * dy
   arrows(x0, y0, x0 + 0.09 * dx, y0,        length = 0.08, lwd = 1.1)

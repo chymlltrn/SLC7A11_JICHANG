@@ -23,4 +23,4 @@
 | Supplementary Figure 5A | [S5A 代码 / Code](Supplementary_Figure_5A_细胞标记基因气泡图/Code/) |
 | Supplementary Figure 5B | [S5B 代码 / Code](Supplementary_Figure_5B_各样本细胞类型比例/Code/) |
 
-[运行指南 / Run guide](REPRODUCIBILITY.md) · [代码可用性与逐图核查 / Code availability and panel verification](CODE_AVAILABILITY.md) · [数据可用性 / Data availability](DATA_AVAILABILITY.md)
+[运行指南 / Run guide](RUN_GUIDE.md) · [代码可用性与逐图核查 / Code availability and panel verification](CODE_AVAILABILITY.md) · [数据可用性 / Data availability](DATA_AVAILABILITY.md)

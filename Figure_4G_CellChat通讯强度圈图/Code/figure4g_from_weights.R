@@ -1,14 +1,11 @@
-# Figure 4G. Reconstruct the two directed, weighted CellChat networks.
-# 图4G。用两组真实的CellChat通讯权重和细胞计数绘制有向网络。
+# Plot directed CellChat networks for the two treatment groups.
 # Usage / 用法: Rscript figure4g_from_weights.R aggregate.rds output_directory
 # Input: the count-derived aggregate.rds OR the private plot-level aggregate RDS.
-# 输入可用上游计数重算的汇总文件，或归档的图级汇总文件。依赖 R 自带的绘图包。
 
 draw_figure4g <- function(aggregate, out) {
   dir.create(out, recursive = TRUE, showWarnings = FALSE)
 
-  # Colors read from the manuscript node centers. Geometry and scales are a new reconstruction.
-  # 颜色参考稿图节点中心；几何形状和缩放规则为本次重建。
+  # Node colors use the manuscript palette.
   palette <- c("Tumor cell" = "#E10B0E", "Fibroblast" = "#3889DC", "Epithelial" = "#4EE51D",
                "Endothelial" = "#7D38FE", "Macrophage" = "#EF7A13", "T cell" = "#F161FF",
                "NK" = "#AC91FC", "Neutrophil" = "#8D3C09", "DC" = "#5CCFF2",

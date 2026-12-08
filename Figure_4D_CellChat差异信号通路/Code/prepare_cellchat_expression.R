@@ -1,6 +1,5 @@
 # Rscript prepare_cellchat_expression.R annotated_Seurat.rds output_dir [historical_CellChat.rds]
-# Create one input per condition from the annotated count matrix. The optional historical
-# model enables validation only. No historical probabilities or overexpression calls are copied.
+# The optional reference object checks expression, cell labels and the ligand-receptor database.
 suppressPackageStartupMessages({library(CellChat); library(Seurat)})
 a <- commandArgs(trailingOnly = TRUE)
 stopifnot(length(a) %in% 2:3, as.character(packageVersion("CellChat")) == "1.6.1")

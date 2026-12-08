@@ -1,7 +1,6 @@
-# Reconstruct the two condition-specific CellChat networks from normalized expression.
 # Usage: Rscript infer_cellchat.R input.rds Control|1A4_Antibody outdir [expression|probabilities]
-# Input is a prepared count-derived object or the named list of archived CellChat objects.
-# expression starts with normalized RNA, cell labels, and the saved mouse database.
+# The expression mode uses normalized RNA, cell labels and the mouse ligand-receptor database.
+# The probabilities mode uses stored communication probabilities.
 suppressPackageStartupMessages(library(CellChat))
 a <- commandArgs(trailingOnly = TRUE)
 stopifnot(length(a) %in% 3:4, a[2] %in% c("Control", "1A4_Antibody"))

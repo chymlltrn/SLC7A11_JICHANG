@@ -1,6 +1,4 @@
-"""Rebuild GRCh38 primary contigs with GENCODE names, order and sequence MD5s.
-
-从本地 FASTA 和 GENCODE 主组装镜像重建全部参考序列，并逐条验证。
+"""Assemble GRCh38 primary contigs in GENCODE order and check sequence MD5s.
 """
 import argparse
 from concurrent.futures import ThreadPoolExecutor

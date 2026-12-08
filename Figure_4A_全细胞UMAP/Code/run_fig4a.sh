@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Draw 4A from the saved or freshly recalculated embedding. / 归档坐标复绘或六文库独立重算。
 set -euo pipefail
 here=$(cd -- "$(dirname -- "$0")" && pwd)
 if [[ $# == 3 && $1 == saved ]]; then

@@ -1,4 +1,4 @@
-"""Check the downloaded mouse annotation files against the snapshot used in the paper audit."""
+"""Verify the SHA-256 checksums of mouse annotation files."""
 import argparse
 import csv
 import hashlib

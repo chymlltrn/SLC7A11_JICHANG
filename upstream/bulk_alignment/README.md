@@ -3,7 +3,7 @@
 
 ## English
 
-This independent reconstruction processes the 12 public paired-end libraries in GSE316624. It reports agreement with the deposited table for each library. GENCODE v45 gene counts and the GEO transcript-level columns are distinct measurements. The figures' historical input and parameters should be assessed using the panel-specific validation reports.
+This independent workflow processes the 12 public paired-end libraries in GSE316624. It reports agreement with the deposited table for each library. GENCODE v45 gene counts and the GEO transcript-level columns are distinct measurements. The figures' historical input and parameters should be assessed using the panel-specific validation reports.
 
 The GEO sample records document fastp 0.22.0 with `-q 15 -u 40 -l 25`, HISAT2 2.2.1 with concordant pairs, featureCounts 2.0.6, and GRCh38.p14/GENCODE v45. The GEO entry has a spacing error between the two HISAT2 options. The script uses `--no-mixed --no-discordant`. The library description specifies dUTP incorporation into the second strand followed by UDG treatment. This motivated the predetermined reverse-stranded setting (`--rna-strandness RF` and `-s 2`). We used a linear genome index without variants or transcripts, annotated splice sites supplied at alignment time, and counted paired fragments across exons grouped by `gene_id`. The command uses featureCounts defaults for multimapping and overlap ambiguity. The original reference index, exact splice-site choices and count-assignment flags were unavailable. [GEO sample methods](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSM9457109) · [GENCODE release 45](https://www.gencodegenes.org/human/release_45.html)
 
@@ -32,7 +32,7 @@ The validated count table for each library is `align/<SRR>/gene_counts.tsv`. The
 
 每个文库的 featureCounts 输出在 `align/<SRR>/gene_counts.tsv`，逐基因对照和汇总表在 `validation/<SRR>/`。比较时去除 Ensembl 基因版本后缀、保留 PAR_Y 标签，并分别记录两张表覆盖的基因。GEO 使用 `count.<样本>` 原始计数列按基因求和；比较时保留实际片段数，不按文库大小缩放。
 
-If the GENCODE FASTA mirror is inaccessible, `assemble_primary_reference.py` can reconstruct the same primary contig set from NCBI assembly GCA_000001405.29 and the ReUseData mirror's GENCODE primary assembly sequence dictionary / FASTA index. The script verifies the length and sequence MD5 of each of the 194 contigs, including mitochondria. GENCODE names and order are preserved. File wrapping and sequence letter case can differ between FASTA distributions. The standard entry point above validates the compressed GENCODE FASTA and GTF directly.
+If the GENCODE FASTA mirror is inaccessible, `assemble_primary_reference.py` can assemble the same primary contig set from NCBI assembly GCA_000001405.29 and the ReUseData mirror's GENCODE primary assembly sequence dictionary / FASTA index. The script verifies the length and sequence MD5 of each of the 194 contigs, including mitochondria. GENCODE names and order are preserved. File wrapping and sequence letter case can differ between FASTA distributions. The standard entry point above validates the compressed GENCODE FASTA and GTF directly.
 
 若 GENCODE FASTA 镜像不可达，备用脚本按 NCBI 组装清单选择包括线粒体的 194 条主序列，逐条核对长度及碱基序列 MD5。保留 GENCODE 的序列名称与顺序，文件换行及碱基大小写可能因 FASTA 来源不同而不同。常规入口直接校验 GENCODE 的压缩 FASTA 和 GTF。 [NCBI assembly](https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_000001405.29/) · [GENCODE reference sequence dictionary](https://storage.googleapis.com/reusedata/reference_genome/GRCh38.primary_assembly.genome.dict)
 
@@ -49,7 +49,7 @@ bash check_library_strand.sh /scratch/bulk-rerun/align/SRR36851362/aligned.bam \
 
 The following path uses the GENCODE primary sequence dictionary (`d7519625bf5ec3962615d767145af87e`, MD5) and its matching FASTA index. Optional `--local-fasta` arguments seed the cache with existing sequences. All accepted sequences must match the GENCODE contig name (or an assembly-report alias), length and MD5. The resulting 194 sequences have the same sequence content and ordering used in the validation.
 
-下面的备用入口校验镜像中的字典与索引，然后按 GENCODE 字典逐条确认长度和序列 MD5。若已有本地 FASTA，可向重建脚本多次传入 `--local-fasta 文件`，只保留核验通过的序列。
+下面的备用入口校验镜像中的字典与索引，然后按 GENCODE 字典逐条确认长度和序列 MD5。若已有本地 FASTA，可向该脚本多次传入 `--local-fasta 文件`，只保留核验通过的序列。
 
 ```bash
 scripts=/path/to/SLC7A11_JICHANG/upstream/bulk_alignment

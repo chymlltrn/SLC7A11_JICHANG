@@ -17,7 +17,7 @@ def main():
     assert len(rows) == len({r['relative_path'] for r in rows}), 'Duplicate manifest entries'
     expected = {r['relative_path']: r for r in rows}
     assert set(files) == set(expected), 'File inventory differs from FILE_MANIFEST.tsv'
-    prohibited = {'Source_data', 'Matched_figures', 'Reference', 'Reconstructed_figures'}
+    prohibited = {'Source_data', 'Matched_figures', 'Reference', 'plots'}
     allowed_suffixes = {'.r', '.py', '.sh', '.md', '.tsv'}
     patterns = [re.compile(r'(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})'),
                 re.compile(r'BEGIN (?:OPENSSH |RSA |EC )?PRIVATE KEY')]
@@ -26,7 +26,7 @@ def main():
         assert path.stat().st_size == int(row['bytes']), 'Size mismatch: ' + name
         assert hashlib.sha256(path.read_bytes()).hexdigest() == row['sha256'], 'Hash mismatch: ' + name
         assert not path.is_symlink(), 'No symlinks in the public package: ' + name
-        assert not prohibited.intersection(path.relative_to(ROOT).parts), 'Private directory: ' + name
+        assert not any(part in prohibited or part.endswith('_figures') for part in path.relative_to(ROOT).parts), 'Private directory: ' + name
         assert (path.suffix.lower() in allowed_suffixes or name in {'.gitignore', 'scripts/panels.json', 'Figure_4E_巨噬细胞M1_M2评分/Code/biomart_query.xml'}), 'Unapproved file type: ' + name
         assert path.stat().st_size < 100_000, 'Unexpectedly large public text file: ' + name
         content = path.read_text(encoding='utf-8')
@@ -40,9 +40,9 @@ def main():
         directory = ROOT / panel['directory']
         assert (directory / 'README.md').is_file()
         assert panel['kind'] in {'r', 'cellchat', 'velocity', 'panel_docs'}
-        entry = ('Replot_from_source.R' if panel['kind'] == 'r' else
-                 'Recovery_replot_from_aggregate_networks.R' if panel['kind'] == 'cellchat' else
-                 'replot_velocity_from_source.py' if panel['kind'] == 'velocity' else 'README.md')
+        entry = ('plot_from_tables.R' if panel['kind'] == 'r' else
+                 'plot_cellchat_networks.R' if panel['kind'] == 'cellchat' else
+                 'plot_velocity_vectors.py' if panel['kind'] == 'velocity' else 'README.md')
         assert (directory / 'Code' / entry).is_file(), panel['panel']
         assert bool(panel['required_source_files']) == (panel['kind'] != 'panel_docs')
     with (ROOT / 'CODE_PROVENANCE.tsv').open(encoding='utf-8', newline='') as handle:

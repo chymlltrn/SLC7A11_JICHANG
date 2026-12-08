@@ -1,5 +1,4 @@
 #!/usr/bin/env Rscript
-# Figure 4C. Reconstructed within-cell-type differential expression.
 # 图 4C。在每类细胞内，比较治疗组与对照组的表达。
 suppressPackageStartupMessages({
   library(Seurat)
@@ -89,6 +88,6 @@ fig <- ggplot(long, aes(direction, Cell_Type, fill = Gene_count)) +
   theme(axis.title = element_blank(), axis.line = element_blank(),
         axis.text = element_text(colour = "black", face = "bold"),
         panel.border = element_rect(colour = "black", fill = NA, linewidth = 0.65))
-ggsave(file.path(out, "Figure4C_reanalysis.png"), fig, width = 4.3, height = 4.2, dpi = 250, bg = "white")
-ggsave(file.path(out, "Figure4C_reanalysis.pdf"), fig, width = 4.3, height = 4.2, bg = "white")
+ggsave(file.path(out, "Figure4C_deg_counts.png"), fig, width = 4.3, height = 4.2, dpi = 250, bg = "white")
+ggsave(file.path(out, "Figure4C_deg_counts.pdf"), fig, width = 4.3, height = 4.2, bg = "white")
 writeLines(capture.output(sessionInfo()), file.path(out, "sessionInfo.txt"))

@@ -1,9 +1,7 @@
 #!/usr/bin/env Rscript
-# Figure 4E macrophage reanalysis / Figure 4E 巨噬细胞的独立重分析
 # Inputs: the complete annotated Seurat object and its final macrophage object,
 # both with integer RNA counts; a mouse signature TSV with columns module, gene.
 # Optional final manifest: cell_id, sample. The default uses final-object metadata.
-# The published reconstruction explicitly compares the two archived cell selections.
 args <- commandArgs(TRUE)
 usage <- paste(
     "Usage: Rscript score.R WHOLE.rds FINAL_MACROPHAGE.rds GENES.tsv NEW_OUTDIR [FINAL_CELLS.tsv]",

@@ -1,5 +1,5 @@
 #!/usr/bin/env Rscript
-# Re-execute the archived all-cell workflow with explicit six-library selection.
+# Process the six 10x libraries jointly.
 suppressPackageStartupMessages({library(Seurat);library(harmony);library(ggplot2)})
 args <- commandArgs(TRUE)
 if(length(args)!=3L) stop("Usage: Rscript reprocess_10x.R six_library_parent annotated_reference.rds fresh_output_dir")
@@ -45,7 +45,7 @@ write.csv(bubble$data,file.path(out,"S5A_marker_statistics_verified_partition.cs
 ggsave(file.path(out,"S5A_marker_statistics_verified_partition.png"),bubble,width=14,height=8,dpi=130)
 x <- CellCycleScoring(x,s.features=s_genes_mouse,g2m.features=g2m_genes_mouse,set.ident=TRUE)
 x <- FindVariableFeatures(x)
-# The recovered script scores cell cycle, and scales without vars.to.regress.
+# Record cell-cycle scores; scaling uses no regression covariates.
 x <- ScaleData(x)
 x <- RunPCA(x)
 x <- RunHarmony(x,group.by.vars="orig.ident",lambda=2)

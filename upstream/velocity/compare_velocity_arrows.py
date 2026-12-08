@@ -1,5 +1,4 @@
-"""Compare final grid arrows in a refitted PDF to the archived PDF, on page 2.
-The PDFs are outputs of the computational analysis. This program audits their agreement.
+"""Compare arrow endpoints on the final page of two RNA velocity PDFs.
 Usage: python compare_velocity_arrows.py historical.pdf refitted.pdf output.tsv
 """
 import argparse

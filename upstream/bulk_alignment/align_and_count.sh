@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# Single-library reconstruction from matched paired-end RNA-seq reads.
-# 按文库从双端 FASTQ 重新剪切、比对和进行基因级片段计数。
+# Trim paired reads, align with HISAT2, and count fragments per gene.
 set -euo pipefail
 if [[ $# -ne 7 ]]; then
   echo "Usage: align_and_count.sh RUN R1.fq.gz R2.fq.gz REFERENCE_DIR OUTPUT_ROOT THREADS reverse|unstranded" >&2
@@ -38,8 +37,6 @@ fastp -i "$r1" -I "$r2" -o "$tmp/R1.trimmed.fq.gz" -O "$tmp/R2.trimmed.fq.gz" \
 if [[ ${WAIT_FOR_INDEX:-0} == 1 ]]; then
   until [[ -s "$ref/index_summary.txt" ]]; do sleep 10; done
 fi
-# The GEO entry spells the two options with a missing space; use their documented forms.
-# GEO 将两个参数间的空格写错，命令采用 HISAT2 定义的有效参数。
 hisat2 -p "$threads" -x "$ref/genome" -1 "$tmp/R1.trimmed.fq.gz" -2 "$tmp/R2.trimmed.fq.gz" \
   --no-mixed --no-discordant "${hisat_strand[@]}" --known-splicesite-infile "$ref/splice_sites.tsv" \
   2>"$tmp/hisat2.log" | "$samtools_bin" view -b -@ 1 -o "$tmp/aligned.bam" -

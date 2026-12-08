@@ -1,5 +1,4 @@
 #!/usr/bin/env Rscript
-# Reconstructed Figure 4B analysis / 从细胞注释重新计算类型富集
 # Input: annotated Seurat RDS OR exported cell-level CSV with cell_id, orig.ident, ALLTYPE.
 args <- commandArgs(trailingOnly = TRUE)
 if (length(args) != 2) stop("Usage: Rscript analyze_celltype_odds.R ANNOTATIONS.rds|CELLS.csv OUTPUT_DIRECTORY")

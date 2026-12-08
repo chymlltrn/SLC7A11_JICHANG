@@ -1,7 +1,5 @@
 #!/usr/bin/env Rscript
-# Reanalysis of macrophages in the archived final annotation. The cell identities
-# are a required input; this script starts from counts and does not infer those labels.
-# 用已归档的巨噬细胞身份和原始计数重算差异基因。
+# Use the supplied macrophage labels to select cells from the count matrices.
 args <- commandArgs(trailingOnly = TRUE)
 if (!length(args) %in% c(3L, 4L)) stop("Expected: <six-sample 10x root> <annotation.csv> <output> [v4|v5]")
 implementation <- if (length(args) == 4L) match.arg(args[4], c("v4", "v5")) else "v4"
@@ -35,8 +33,7 @@ for (sample in samples) {
   if (length(missing)) stop(sample, ": unmatched cell IDs: ", length(missing))
   counts[[sample]] <- mat[, keep, drop = FALSE]
 }
-# The archived whole-cell script used min.cells=3 before QC. Preserve that
-# feature universe when testing the selected cells and adjusting Wilcoxon p values.
+# Apply min.cells=3 before QC to define the feature set for testing and adjustment.
 counts <- do.call(cbind, unname(counts))
 counts <- counts[detected >= 3, cells$cell_id, drop = FALSE]
 object <- CreateSeuratObject(counts, min.cells = 0, min.features = 0)

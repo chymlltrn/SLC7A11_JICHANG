@@ -1,6 +1,5 @@
 #!/usr/bin/env Rscript
-# Restore the historical cluster annotations after count-matrix reprocessing.
-# 在原始矩阵重算后，根据归档分簇与原始注释规则复现各细胞比例。
+# Apply cell-type annotations to the embedding and count cells by sample.
 suppressPackageStartupMessages(library(ggplot2))
 script <- sub("^--file=", "", grep("^--file=", commandArgs(), value = TRUE)[1L])
 source(file.path(dirname(normalizePath(script)), "s5b_plot.R"))
@@ -17,8 +16,7 @@ stopifnot(!anyDuplicated(new$cell), !anyDuplicated(ref$cell_id), setequal(new$ce
 ref <- ref[match(new$cell, ref$cell_id), , drop = FALSE]
 stopifnot(identical(new$sample, ref$sample))
 
-# Cluster mapping transcribed from the recovered 1030code.R. It applies only
-# to the 28 archived clusters. 该规则仅适用于历史的 28 个簇。
+# This mapping uses cluster IDs 0 through 27 from the annotated reference.
 mapping <- list("Tumor cell" = c(0, 2, 4, 6, 11), "Fibroblast" = c(1, 7, 14, 8, 10),
                 "Epithelial" = c(3, 12, 9), "Endothelial" = 27, "Macrophage" = c(5, 16, 18, 23),
                 "T cell" = c(15, 19, 21), "NK" = 17, "Neutrophil" = 20, "DC" = 24,

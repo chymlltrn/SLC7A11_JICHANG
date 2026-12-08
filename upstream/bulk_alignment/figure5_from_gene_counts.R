@@ -1,9 +1,8 @@
 #!/usr/bin/env Rscript
-# Recompute Figures 5G/H from 12 independent featureCounts files with the public analysis functions.
-# 对十二个文库的独立 featureCounts 输出使用与 GEO 计数重分析相同的函数重算 5G/H。
+# Use the 12 featureCounts files for differential expression and enrichment in Figures 5G and 5H.
 args <- commandArgs(trailingOnly = TRUE)
 if (length(args) != 5L) {
-  stop("Usage: Rscript figure5_from_gene_counts.R reproduce_figure5_GH.R GEO_data GEO_ENA_runs.tsv counts_root new_output")
+  stop("Usage: Rscript figure5_from_gene_counts.R analyze_figure5_GH.R GEO_data GEO_ENA_runs.tsv counts_root new_output")
 }
 source(args[1], local = TRUE)
 data_dir <- args[2]

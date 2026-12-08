@@ -1,6 +1,5 @@
 #!/usr/bin/env Rscript
-# Compare an independent gene count with GEO transcript counts summed by gene.
-# 将独立重算的基因计数与 GEO 按基因合并后的转录本计数逐项比较。
+# Compare featureCounts gene counts with GEO transcript counts summed by gene.
 args <- commandArgs(trailingOnly = TRUE)
 if (length(args) != 4L) stop("Usage: compare_gene_counts.R featureCounts.tsv GEO_transcripts_fpkm.txt.gz sample output_dir")
 out <- args[4]

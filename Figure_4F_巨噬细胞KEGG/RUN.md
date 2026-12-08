@@ -15,7 +15,7 @@ v4 分支中，Necroptosis 与 NF-kappa B signaling pathway 未过阈值。v5 �
 
 ## English
 
-This reanalysis starts from six mouse 10x matrices and archived cell annotations. It compares SLC7A11-Ab (T1–T3, 3,439 cells) with IgG2b (C1–C3, 2,688 cells). The 6,127 macrophages come from the archived Figure 4J final annotation, whose Seurat object records version 5.0.2. The original 4F script, 4F cell list, full keyword filter, and historical annotation snapshot were not recovered. The original cohort and software configuration therefore remain unconfirmed. The general scRNA-seq Methods specify Seurat 4.0 or later and the macrophage differential analysis specifies Seurat 4.0. [Methods](https://doi.org/10.21203/rs.3.rs-8946667/v1)
+This reanalysis starts from six mouse 10x matrices and archived cell annotations. It compares SLC7A11-Ab (T1–T3, 3,439 cells) with IgG2b (C1–C3, 2,688 cells). The 6,127 macrophages come from the archived Figure 4J final annotation, whose Seurat object records version 5.0.2. The original 4F script, 4F cell list, full keyword filter, and historical annotation snapshot are unavailable. The original cohort and software configuration therefore remain unconfirmed. The general scRNA-seq Methods specify Seurat 4.0 or later and the macrophage differential analysis specifies Seurat 4.0. [Methods](https://doi.org/10.21203/rs.3.rs-8946667/v1)
 
 Two software conventions are evaluated with the same cells and thresholds. The version-4-compatible branch uses the Seurat 4.0.6 log fold-change convention and limma Wilcoxon backend. The version-5 branch uses Seurat 5.5.1 defaults. Both use RNA LogNormalize (scale factor 10,000), min.pct 0.3, logfc.threshold 0.5 and Bonferroni-adjusted P < 0.05 across all retained features. Significant genes from both directions are mapped to unique Entrez IDs with the Ensembl mouse GRCm39 BioMart. The hypergeometric test uses frozen mouse KEGG memberships, the annotated KEGG background, pathway sizes 10–500, raw and BH-adjusted P ≤ 0.05 and q ≤ 0.2. Cell-level tests follow the manuscript and treat cells within each library as individual observations. [Seurat 4.0.6 source](https://github.com/satijalab/seurat/blob/v4.0.6/R/differential_expression.R)
 
@@ -40,6 +40,6 @@ bash Code/run_fig4f.sh /path/to/six_10x "$CELLS" "$OUT/refs" "$OUT/output_v4" v4
 bash Code/run_fig4f.sh /path/to/six_10x "$CELLS" "$OUT/refs" "$OUT/output_v5" v5
 ```
 
-`macrophage_wilcoxon.csv` 包含受检基因；`all_tested_pathways.csv` 和 `all_passing_pathways.csv` 包含全库检验、通路基因、原始 P、BH、q 和名次；`figure4F_pathway_audit.csv` 保留图中全部 14 条及其显著状态；`figure4F_reanalysis.pdf/.png` 仅展示通过阈值的通路。输出目录同时保存映射表、未映射基因、样本计数和会话信息。
+`macrophage_wilcoxon.csv` 包含受检基因；`all_tested_pathways.csv` 和 `all_passing_pathways.csv` 包含全库检验、通路基因、原始 P、BH、q 和名次；`figure4F_pathway_audit.csv` 保留图中全部 14 条及其显著状态；`figure4F_kegg.pdf/.png` 仅展示通过阈值的通路。输出目录同时保存映射表、未映射基因、样本计数和会话信息。
 
 Each run writes the tested genes, all tested and passing pathways with gene memberships, raw P, BH, q and ranks, and a 14-row manuscript-pathway audit with explicit pass flags. The PDF and PNG plot the passing displayed pathways. Mapping tables, unmapped genes, per-sample cell counts and package versions accompany the results.

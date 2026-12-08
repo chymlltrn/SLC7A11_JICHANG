@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""Plot macrophage module scores and independently check pooled-cell and library tests.
-绘制逐细胞模块评分及六个文库的中位数，并独立核查两种统计单位的检验。
+"""Plot macrophage module scores for individual cells and library medians.
 """
 import argparse
 from pathlib import Path
@@ -15,7 +14,7 @@ from scipy.stats import mannwhitneyu
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("branch", type=Path, help="A score.R output branch, or an archived branch with per_cell.csv.gz, sample_medians.tsv and results.tsv.")
 parser.add_argument("output", type=Path, help="A new or empty directory for the PDF, PNG and verification table.")
-parser.add_argument("--title", default="Figure 4E macrophage signature reanalysis")
+parser.add_argument("--title", default="Figure 4E macrophage signature scores")
 args = parser.parse_args()
 if args.output.is_dir() and any(args.output.iterdir()):
     parser.error("Provide a new or empty output directory.")

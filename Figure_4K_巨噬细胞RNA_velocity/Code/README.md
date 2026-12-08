@@ -15,9 +15,9 @@ Rscript run_velocity.R inputs/loom inputs/Macrophages_final_annotated.rds result
 Rscript run_velocity.R inputs/loom inputs/Macrophages_final_annotated.rds results/historical historical 2
 ```
 
-The default **strict** rule matches the library and barcode. **historical** replays the original barcode-only fallback and preserves its sample mismatches. The original rule selected 48 cells from a different library, including 30 from the other arm. After strict matching, the counts of common, nonzero grid arrows changing direction by more than 90° in control and antibody were 6/488, 23/490, respectively.
+The default **strict** rule matches the library and barcode. **historical** uses the original barcode-only fallback, allowing cross-library matches. The original rule selected 48 cells from a different library, including 30 from the other arm. After strict matching, the counts of common, nonzero grid arrows changing direction by more than 90° in control and antibody were 6/488, 23/490, respectively.
 
-默认的 **strict** 按样本及条码匹配。**historical** 回放历史脚本的裸条码回退规则，曾有 48 个细胞取用了其他文库的计数，其中 30 个跨处理组。严格匹配后，对照及抗体组中方向改变超过 90° 的可比非零网格箭头分别为 6/488, 23/490。
+默认的 **strict** 按样本及条码匹配。**historical** 使用历史脚本的裸条码回退规则，曾有 48 个细胞取用了其他文库的计数，其中 30 个跨处理组。严格匹配后，对照及抗体组中方向改变超过 90° 的可比非零网格箭头分别为 6/488, 23/490。
 
 The script writes one fitted R object and one PDF per condition, with the final field on the last PDF page. Projection arrows describe local movement in the embedding. The historical UMAP and annotations are inputs; the script starts at loom counts. The public code requires the indicated laboratory inputs.
 

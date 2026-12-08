@@ -3,7 +3,7 @@
 # Compare two families while holding the assay-specific background and DEGs fixed.
 args <- commandArgs(trailingOnly = TRUE)
 if (length(args) != 4L) {
-  stop("Usage: Rscript check_enrichment_families.R reproduce_figure5_GH.R GSE316624_transcripts_fpkm.txt.gz analysis_results new_summary.tsv")
+  stop("Usage: Rscript check_enrichment_families.R analyze_figure5_GH.R GSE316624_transcripts_fpkm.txt.gz analysis_results new_summary.tsv")
 }
 source(args[1], local = TRUE)
 annotation_path <- args[2]

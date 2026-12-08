@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Record the distributable files after intentional edits to this repository."""
+"""Record public file sizes and SHA-256 digests."""
 import csv
 import hashlib
 import subprocess

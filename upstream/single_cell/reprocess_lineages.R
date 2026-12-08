@@ -1,7 +1,5 @@
 #!/usr/bin/env Rscript
-# Recluster both lineages from RNA counts using recorded sample membership
-# and the analysis settings stored in the historical Seurat command logs.
-# 根据历史对象的细胞清单、原始计数和分析参数，重新聚类两个谱系。
+# Cluster each lineage using RNA counts, retained cells and settings from its Seurat object.
 suppressPackageStartupMessages({
   library(Seurat)
   library(ggplot2)
@@ -30,7 +28,6 @@ build_lineage <- function(ref_file, label, panel) {
   x <- CreateSeuratObject(counts, min.features = 0, min.cells = 0)
   stopifnot(identical(Cells(x), ids))
   # Only the retained cell list and numerical settings are taken from ref at this stage.
-  # 此处采用历史对象保留的细胞及参数，重新计算表达归一化、主成分、邻居图和嵌入。
   nd <- ref@commands[["FindNeighbors.RNA.pca"]]@params
   ur <- ref@commands[["RunUMAP.RNA.pca"]]@params
   cr <- ref@commands[["FindClusters"]]@params
@@ -62,7 +59,6 @@ build_lineage <- function(ref_file, label, panel) {
   ggsave(file.path(out, paste0(panel, "_fresh_umap.png")), p, width = 9, height = 7, dpi = 150, bg = "white")
   # A fresh cluster receives a historical biological name only when the
   # partition agrees exactly, allowing a permutation of numeric cluster IDs.
-  # 簇编号可重排，仅在细胞分区严格相同时转用已核验的历史亚型名。
   exact_partition <- all(rowSums(overlap > 0) == 1L) && all(colSums(overlap > 0) == 1L)
   if (exact_partition) {
     historical_labels <- split(as.character(ref$celltype), ref$seurat_clusters)

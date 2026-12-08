@@ -2,7 +2,8 @@
 **/Source_data/
 **/Matched_figures/
 **/Reference/
-**/Reconstructed_figures/
+**/*_figures/
+**/plots/
 validation_outputs/
 __pycache__/
 *.pyc

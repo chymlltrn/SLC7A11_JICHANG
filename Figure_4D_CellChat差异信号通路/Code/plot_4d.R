@@ -31,6 +31,6 @@ ranked <- rankNet(
 )
 write.csv(ranked$signaling.contribution, file.path(out, "F4D_target20_rankNet_return.csv"),
           row.names = FALSE)
-ggsave(file.path(out, "F4D_target20_RECONSTRUCTED.png"), ranked$gg.obj,
+ggsave(file.path(out, "F4D_target20.png"), ranked$gg.obj,
        width = 7, height = 8, dpi = 180)
-writeLines(capture.output(sessionInfo()), file.path(out, "replot_sessionInfo.txt"))
+writeLines(capture.output(sessionInfo()), file.path(out, "sessionInfo.txt"))

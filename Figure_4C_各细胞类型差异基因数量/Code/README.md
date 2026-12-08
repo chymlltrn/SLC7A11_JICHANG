@@ -8,4 +8,4 @@
 Rscript figure4c_from_expression.R SIX_10X_ROOT OUT all_six ANNOTATION.csv
 ```
 
-[输入与环境 / Inputs and environment](../../REPRODUCIBILITY.md)
+[输入与环境 / Inputs and environment](../../RUN_GUIDE.md)

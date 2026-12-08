@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
-# Recompute group networks from the Seurat RNA counts and draw 4D.
-# 读取 Seurat 的 RNA counts，重推两组 CellChat 网络后绘制 4D。
 set -euo pipefail
 if [[ $# != 2 ]]; then
     echo "Usage: bash run_fig4d.sh <annotated_seurat.rds> <output_dir>" >&2

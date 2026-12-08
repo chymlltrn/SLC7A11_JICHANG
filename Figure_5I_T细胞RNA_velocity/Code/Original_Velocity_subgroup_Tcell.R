@@ -1,6 +1,3 @@
-## =========================================================
-## RNA velocity（仅基于已有 T 细胞 Seurat 对象 + 现有 loom）
-## =========================================================
 options(stringsAsFactors = FALSE)
 set.seed(2025)
 
@@ -9,42 +6,34 @@ suppressPackageStartupMessages({
   library(RColorBrewer); library(scales); library(dplyr); library(glue); library(ggplot2)
 })
 
-## ---------- 0) 路径 & 参数 ----------
 loom_dir   <- "/data/public_database/Home_data/scRNAseq/1A4_anti/1A4_scRNA/loom_unzip"
 seurat_rds <- "/data/public_database/Home_data/scRNAseq/1A4_anti/1A4_scRNA/T_cells_final_annotated.rds"
 outdir     <- "/data/public_database/Home_data/scRNAseq/1A4_anti/1A4_scRNA/velocity_Tcells_251104"
 dir.create(outdir, showWarnings = FALSE, recursive = TRUE)
 
-idents_col <- "celltype"  # 你的亚群列
+idents_col <- "celltype"
 group_col  <- "group"
 
 deltaT <- 1; kCells <- 30; fit.quantile <- 0.02; n.cores <- 16
 write_back_loom <- FALSE
 
-## ---------- 1) 收集 loom ----------
 loom_files <- list.files(loom_dir, pattern = "\\.loom$", full.names = TRUE, recursive = TRUE)
 stopifnot(length(loom_files) > 0)
 
-## ---------- 2) 读 Seurat 对象（已是 T 细胞子集 & 已注释） ----------
 message("[*] Loading Seurat object (T cells only) ...")
 seu <- readRDS(seurat_rds)
 
-## 定义映射
-ctrl_levels <- paste0("C", 1:3)  # C1–C3
-anti_levels <- paste0("T", 1:3)  # T1–T3
-## 生成新的分组变量 group
+ctrl_levels <- paste0("C", 1:3)
+anti_levels <- paste0("T", 1:3)
 seu$group <- dplyr::case_when(
   seu$old.ident %in% ctrl_levels ~ "Control",
   seu$old.ident %in% anti_levels ~ "1A4_Antibody",
   TRUE ~ NA_character_
 )
 seu$group <- factor(seu$group, levels = c("Control", "1A4_Antibody"))
-## 快速核对
 table(seu$group, useNA = "ifany")
 addmargins(table(seu$old.ident, seu$group, useNA = "ifany"))
 
-
-## ---------- 2a) 设定 Idents（自动侦测 + 占位回退） ----------
 subcluster_candidates <- c(
   idents_col, "T_cell_subtype", "Tcell_subtype", "T_subtype", "T_subcluster",
   "T_state", "T_cluster", "T.cluster", "t_subcluster",
@@ -61,23 +50,21 @@ if (length(valid_cols) > 0) {
   message("[*] No suitable subcluster column found; keep current Idents(seu).")
 }
 
-## ---------- 2a-b) 仅做一处重命名：γδ_T -> gammadelta_T（其余不改） ----------
 if (idents_col %in% colnames(seu@meta.data)) {
   vec <- as.character(seu@meta.data[[idents_col]])
   if (any(vec == "γδ_T", na.rm = TRUE)) {
-    vec[vec == "γδ_T"] <- "gammadelta_T"   # 修改
+    vec[vec == "γδ_T"] <- "gammadelta_T"
     seu@meta.data[[idents_col]] <- vec
     Idents(seu) <- factor(vec)
   }
 } else {
   ident_vec <- as.character(Idents(seu))
   if (any(ident_vec == "γδ_T", na.rm = TRUE)) {
-    ident_vec[ident_vec == "γδ_T"] <- "gammadelta_T"   # 修改
+    ident_vec[ident_vec == "γδ_T"] <- "gammadelta_T"
     Idents(seu) <- factor(ident_vec)
   }
 }
 
-## ---------- 2b) 确保有 UMAP ----------
 has_umap <- "umap" %in% names(seu@reductions)
 if (!has_umap) {
   message("[*] UMAP not found in object; computing a temporary UMAP...")
@@ -92,13 +79,12 @@ if (!has_umap) {
 }
 emb_umap <- Embeddings(seu, "umap")[Cells(seu), , drop = FALSE]
 
-## ---------- 2c) 分组列存在性检测 ----------
 has_group <- group_col %in% colnames(seu@meta.data)
 if (!has_group) {
   message(glue("[*] NOTE: column '{group_col}' not found; group-based plotting will be skipped."))
 }
 
-## ---------- 3) 样本/条形码解析与映射工具 ----------
+# Map loom barcodes to sample-qualified cell identifiers.
 extract_sample <- function(v) {
   has_sep <- grepl("[:_]", v)
   ifelse(has_sep, sub("[:_].*$", "", v), NA_character_)
@@ -112,7 +98,6 @@ extract_barcode <- function(v) {
 }
 make_keys <- function(vec) data.frame(sample = extract_sample(vec), bc = extract_barcode(vec), stringsAsFactors = FALSE)
 
-## ---------- 4) 读入各 loom 并与 Seurat 映射 ----------
 emat_list <- list(); nmat_list <- list()
 for (f in loom_files) {
   sid <- tools::file_path_sans_ext(basename(f))
@@ -154,7 +139,6 @@ for (f in loom_files) {
   invisible(gc())
 }
 
-## ---------- 5) 基因对齐合并 ----------
 cbind_sparse_by_rownames <- function(mats) {
   stopifnot(length(mats) >= 1)
   mats <- lapply(mats, function(m) if (!inherits(m, "dgCMatrix")) as(m, "dgCMatrix") else m)
@@ -174,7 +158,7 @@ cbind_sparse_by_rownames <- function(mats) {
 emat_all <- cbind_sparse_by_rownames(emat_list)
 nmat_all <- cbind_sparse_by_rownames(nmat_list)
 
-## 仅保留当前 Seurat 细胞，并按 Cells(seu) 排序
+# Match loom columns to Seurat cell order.
 cells_common <- intersect(Cells(seu), colnames(emat_all))
 if (length(cells_common) <= 200) stop("交集细胞数过少：", length(cells_common))
 seu      <- subset(seu, cells = cells_common)
@@ -182,16 +166,13 @@ emat_all <- emat_all[, Cells(seu), drop = FALSE]
 nmat_all <- nmat_all[, Cells(seu), drop = FALSE]
 emb_umap <- emb_umap[Cells(seu), , drop = FALSE]
 
-## ---------- 6) 基因过滤 ----------
 clusters <- Idents(seu)
 emat_f <- filter.genes.by.cluster.expression(emat_all, clusters, min.max.cluster.average = 0.05)
 nmat_f <- filter.genes.by.cluster.expression(nmat_all,  clusters, min.max.cluster.average = 0.02)
 
-## ---------- 7) 挂到 Seurat ----------
 seu[["spliced"]]   <- CreateAssayObject(counts = emat_f)
 seu[["unspliced"]] <- CreateAssayObject(counts = nmat_f)
 
-## ---------- 8) 估计 velocity ----------
 message("[*] Estimating gene-relative velocity ...")
 rvel <- gene.relative.velocity.estimates(
   emat = emat_f,
@@ -201,7 +182,6 @@ rvel <- gene.relative.velocity.estimates(
   cell.emb = emb_umap
 )
 
-## ---------- 9) 调色 ----------
 ac <- function(col, alpha = 1) scales::alpha(col, alpha)
 jama <- c(ink="#374E55", gold="#DFBF44", cyan="#00A1D5", red="#B24745", teal="#79AF97", purple="#6A5599", gray="#80796B")
 
@@ -236,16 +216,14 @@ draw_cluster_hulls <- function(emb, clusters, col_map, alpha_fill = 0.05, alpha_
 
 pal_group <- c("1A4_Antibody" = jama["red"], "Control" = jama["teal"])
 
-## ---------- 10) 输出图：按“亚群/cluster”着色 ----------
 message("[*] Plotting velocity on UMAP (by subcluster) ...")
 
-## —— 这里仅微调三处参数以减少空白区箭头 ——  #
 cell_alpha  <- 0.08
 cell_cex    <- 0.28
-arrow_scale <- 3.0   # 修改：缩短箭头
+arrow_scale <- 3.0
 arrow_lwd   <- 1.2
-grid_n      <- 30    # 修改：降低网格密度
-min_mass    <- 1.0   # 修改：提高网格细胞质量阈值，抑制空白区箭头
+grid_n      <- 30
+min_mass    <- 1.0
 
 pdf(file.path(outdir, "velocity_umap_by_subcluster.pdf"), width = 8, height = 6)
 velocyto.R::show.velocity.on.embedding.cor(
@@ -264,12 +242,11 @@ draw_cluster_hulls(emb_umap, clusters, pal_cluster, alpha_fill = 0.06, alpha_bor
 label_clusters_on_embedding(emb_umap, clusters, cex = 0.95, col = "#2B2B2B")
 dev.off()
 
-## UMAP 互证（亚群标签）
 pdf(file.path(outdir, "UMAP_subcluster_labeled.pdf"), width = 7.2, height = 6)
 print(DimPlot(seu, reduction = "umap", group.by = idents_col, label = TRUE, repel = TRUE))
 dev.off()
 
-## ---------- 10b) （可选）按 group 着色/分组内独立拟合 ----------
+# Fit each treatment group separately.
 if (has_group) {
   grp_vals <- as.character(seu@meta.data[[group_col]])
   if (!all(sort(unique(grp_vals)) %in% names(pal_group))) {
@@ -285,7 +262,7 @@ if (has_group) {
     n = 200, scale = "sqrt",
     cell.colors = ac(cols_group, alpha = cell_alpha),
     cex = cell_cex, arrow.scale = arrow_scale,
-    show.grid.flow = TRUE, min.grid.cell.mass = min_mass,  # 使用同一抑制策略
+    show.grid.flow = TRUE, min.grid.cell.mass = min_mass,
     grid.n = grid_n, arrow.lwd = arrow_lwd, do.par = FALSE,
     main = "Velocity on UMAP (colored by group, T cells)"
   )
@@ -303,7 +280,7 @@ if (has_group) {
     outfile, title,
     min_spliced = 0.05, min_unspliced = 0.02,
     kCells = 30, fit.quantile = 0.02, n.cores = 16,
-    arrow.scale = 3.0, grid.n = 30,   # 与上保持一致（修改）
+    arrow.scale = 3.0, grid.n = 30,
     cell_alpha = 0.08, cell_cex = 0.28
   ) {
     stopifnot(length(cells_subset) > 100)
@@ -327,7 +304,7 @@ if (has_group) {
       n = 200, scale = "sqrt",
       cell.colors = ac(cols_sub, alpha = cell_alpha),
       cex = cell_cex, arrow.scale = arrow.scale,
-      show.grid.flow = TRUE, min.grid.cell.mass = min_mass,  # 使用同一阈值（修改）
+      show.grid.flow = TRUE, min.grid.cell.mass = min_mass,
       grid.n = grid.n, arrow.lwd = 1.2, do.par = FALSE,
       main = title
     )
@@ -365,7 +342,6 @@ if (has_group) {
   }
 }
 
-## ========================= 仅绘图：两个 group 的 velocity 可视化（顺序配色版，T cells） =========================
 suppressPackageStartupMessages({ library(glue); library(scales) })
 
 celltype_l4_levels <- c("Tumor","Macrophage","Monocyte","TA Cell","T cell","B cell",
@@ -431,13 +407,12 @@ text_stroke <- function(x, y, labels, col, cex = 0.95, font = 2, stroke_col = "b
 
 cols_per_cell <- setNames(unname(pal_for_clusters[cluster_labels]), Cells(seu))
 
-## —— 仅绘图部分也同步采用更“克制”的箭头参数 ——  #
 cell_alpha  <- 0.3
 cell_cex    <- 0.25
-arrow_scale <- 3.0   # 修改
+arrow_scale <- 3.0
 arrow_lwd   <- 1
-grid_n      <- 30    # 修改
-min_mass    <- 1.0   # 修改
+grid_n      <- 30
+min_mass    <- 1.0
 
 alpha_col <- function(col, alpha = 1) grDevices::adjustcolor(col, alpha.f = alpha)
 safe_darken_col <- function(cols, factor = 0.8, min_lum = 0.65) {
@@ -530,8 +505,8 @@ for (g in levs_g) {
     cex = cell_cex,
     arrow.scale = arrow_scale,
     show.grid.flow = TRUE,
-    min.grid.cell.mass = min_mass,   # 修改
-    grid.n = grid_n,                 # 修改
+    min.grid.cell.mass = min_mass,
+    grid.n = grid_n,
     arrow.lwd = arrow_lwd,
     do.par = FALSE,
     xlim = xlim, ylim = ylim,

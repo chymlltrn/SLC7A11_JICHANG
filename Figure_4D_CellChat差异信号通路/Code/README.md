@@ -8,4 +8,4 @@
 CELLCHAT1_LIB=/path/to/cellchat1 CELLCHAT2_LIB=/path/to/cellchat2 bash run_fig4d.sh ANNOTATED.rds OUT
 ```
 
-[输入与环境 / Inputs and environment](../../REPRODUCIBILITY.md)
+[输入与环境 / Inputs and environment](../../RUN_GUIDE.md)

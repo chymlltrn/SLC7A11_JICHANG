@@ -1,6 +1,4 @@
-"""Extract historical velocity plotting source, with existing-UMAP calibration.
-Requires PyMuPDF, NumPy, pandas. No fitted velocity model or gene matrix is used.
-"""
+"""Extract RNA velocity vectors from a PDF and map them to UMAP coordinates."""
 import argparse,csv,gzip,json,shutil,xml.etree.ElementTree as ET
 from pathlib import Path
 import fitz,numpy as np,pandas as pd
@@ -39,14 +37,12 @@ def main():
      _,p0,p1=d['items'][0];u0=to_umap(p0);u1=to_umap(p1)
      rows.append(dict(arrow_id=len(rows)+1,x0=u0[0],y0=u0[1],x1=u1[0],y1=u1[1],pdf_x0_pt=p0.x,pdf_y0_pt=p0.y,pdf_x1_pt=p1.x,pdf_y1_pt=p1.y,pdf_draw_seqno=d['seqno']))
    writecsv(dst/'grid_arrows_from_original_pdf.csv',rows)
-   # Preserve every original vector, clip path and outlined glyph. This is a
-   # plotting primitive tree, not a raster, gene matrix, or analysis object.
+   # Store vector paths, clip paths and outlined glyphs from the source page.
    svg=page.get_svg_image(text_as_path=True)
    tree=node_to_obj(ET.fromstring(svg))
    payload={'schema':'historical-pdf-vector-source-v1','coordinate_system':'PDF/SVG points; origin top-left; x right; y down',
             'page_width_pt':page.rect.width,'page_height_pt':page.rect.height,'vector_tree':tree}
    with gzip.open(dst/'pdf_vector_source.json.gz','wt') as f:json.dump(payload,f,separators=(',',':'))
-   # Human-editable original vector source, useful in Illustrator/Inkscape.
    (dst/'historical_plot_vectors.svg').write_text(svg)
    spans=[]
    for b in page.get_text('dict')['blocks']:
@@ -66,12 +62,11 @@ def main():
     'cell_count':len(cells),'grid_arrow_count':len(rows),'max_affine_residual_pt':float(res.max()),'rms_affine_residual_pt':float(np.sqrt(np.mean(res**2))),
     'affine_equation':'[UMAP1, UMAP2, 1] @ affine_3x2 = [PDF_x_pt, PDF_y_pt]',
     'affine_3x2':affine.tolist(),
-    'precision_note':'Arrow coordinates retain original PDF coordinate precision (roughly 0.01 point); UMAP arrow endpoints are inverse-affine reconstructions, not native saved numerical projection.',
+    'precision_note':'PDF arrow coordinates have approximately 0.01-point precision. UMAP endpoints are estimated from the PDF using the inverse affine transformation.',
     'scope':'Extracts grid arrows, cell points, cluster hulls, and labels from the RNA velocity PDF.',
     'excluded':'No raw single-cell data, counts/expression matrix, loom, full Seurat, fitted gene-level rvel, new embedding or new velocity fit.'}
    (dst/'provenance_and_calibration.json').write_text(json.dumps(provenance,indent=2))
    summary.append({k:provenance[k] for k in ['figure','group','cell_count','grid_arrow_count','max_affine_residual_pt','rms_affine_residual_pt']})
-   # Historical PDF included for comparison, unchanged.
    shutil.copy2(p,dst/'original_PLOT_only.pdf')
  out.mkdir(parents=True,exist_ok=True);(out/'validation_summary.json').write_text(json.dumps(summary,indent=2));print(json.dumps(summary,indent=2))
 if __name__=='__main__':main()

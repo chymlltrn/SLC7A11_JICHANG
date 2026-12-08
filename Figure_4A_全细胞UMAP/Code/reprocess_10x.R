@@ -1,6 +1,6 @@
 #!/usr/bin/env Rscript
-# Recalculate the 4A embedding from six 10x libraries; use saved cell-type labels for coloring.
-# 六文库重新计算 UMAP，使用归档细胞类型着色。
+# Calculate the embedding from six 10x libraries and color cells by their supplied labels.
+# 从六个文库计算 UMAP，按输入的细胞类型着色。
 suppressPackageStartupMessages({library(Seurat);library(harmony);library(ggplot2)})
 args <- commandArgs(TRUE)
 if(length(args)!=3L) stop("Usage: Rscript reprocess_10x.R six_library_parent annotated_reference.rds fresh_output_dir")
@@ -28,7 +28,7 @@ message("Post-QC cells: ",ncol(x))
 x <- NormalizeData(x)
 x <- CellCycleScoring(x,s.features=s_genes_mouse,g2m.features=g2m_genes_mouse,set.ident=TRUE)
 x <- FindVariableFeatures(x)
-# The recovered script scores cell cycle, and scales without vars.to.regress.
+# Scale RNA expression without regressing out cell-cycle scores.
 x <- ScaleData(x)
 x <- RunPCA(x)
 x <- RunHarmony(x,group.by.vars="orig.ident",lambda=2)

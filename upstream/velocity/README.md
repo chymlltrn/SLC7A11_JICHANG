@@ -13,15 +13,15 @@ python3 run_velocity_from_loom.py --historical-script "../../Figure_5I_T细胞RN
 
 The default matching mode requires agreement of sample and barcode. The historical scripts also tried unqualified barcodes for unmatched cells, then retained the first matching matrix column. The archived T-cell workflow selected a column from a different sample for 43 of 2,946 cells, including 29 across treatment arms. The corresponding macrophage counts were 48 of 6,127 cells, including 30 across arms. All 2,946 and 6,127 cells have a valid sample-qualified barcode. Use `--matching historical` in a separate output directory to audit the submitted figure's computation. Use `audit_velocity_barcodes.R` to tabulate the matches and `compare_velocity_models.R` and `compare_velocity_arrows.py` for model and output geometry comparisons.
 
-默认以“样本编号＋条码”唯一匹配。历史脚本还尝试仅用条码匹配，合并表达矩阵后采用首个匹配的列，T 细胞中有 43/2,946 选中了其他样本的列，其中 29 个跨处理组。巨噬细胞中为 48/6,127，其中 30 个跨处理组。严格匹配能保留全部细胞。在另一个输出文件夹使用 `--matching historical` 可回放投稿图的历史流程。上述三个核查脚本分别检查样本匹配、拟合模型和新旧图的箭头几何。
+默认以“样本编号＋条码”唯一匹配。历史脚本还尝试仅用条码匹配，合并表达矩阵后采用首个匹配的列，T 细胞中有 43/2,946 选中了其他样本的列，其中 29 个跨处理组。巨噬细胞中为 48/6,127，其中 30 个跨处理组。严格匹配能保留全部细胞。在另一个输出文件夹使用 `--matching historical` 可使用投稿图的条码匹配规则。上述三个核查脚本分别检查样本匹配、拟合模型和新旧图的箭头几何。
 
-For the historical T-cell replay, run the same adapter with its original matcher and a fresh output directory. / 使用原匹配规则回放 5I 时，请另建输出目录。
+To use the historical T-cell barcode rule, select its matcher and a separate output directory. / 按原条码规则计算 5I 时，请另建输出目录。
 
 ```sh
 python3 run_velocity_from_loom.py --historical-script "../../Figure_5I_T细胞RNA_velocity/Code/Original_Velocity_subgroup_Tcell.R" --loom-dir "$ARCHIVE/1A4_scRNA/loom_unzip" --seurat "$ARCHIVE/1A4_scRNA/T_cells_final_annotated.rds" --out ../../validation_outputs/tcell_historical --matching historical --cores 3
 ```
 
-The optional PDF geometry comparison uses PyMuPDF, NumPy and SciPy. Tabular export also uses pandas. The archived SVG redraw uses the Python standard library. / 可选的 PDF 箭头几何核查需要 PyMuPDF、NumPy 和 SciPy，导出图层表另需 pandas。归档矢量重绘使用 Python 标准库。
+The optional PDF geometry comparison uses PyMuPDF, NumPy and SciPy. Tabular export also uses pandas. The script for plotting archived vectors as SVG uses the Python standard library. / 可选的 PDF 箭头几何核查需要 PyMuPDF、NumPy 和 SciPy，导出图层表另需 pandas。由归档矢量绘制 SVG 使用 Python 标准库。
 
 The original single-cell read-processing commands and custom reference were unavailable. Inputs for these analyses start at the six count matrices or six loom files. / 单细胞读段原始处理命令及定制参考未找回，复跑从六份计数矩阵或六份 loom 开始。[Raw runs and input records / 原始读段与输入记录](../../DATA_AVAILABILITY.md)
 
@@ -34,7 +34,7 @@ The original single-cell read-processing commands and custom reference were unav
 | 5I | IgG2b | 401 | 399 | 397 | 71 |
 | 5I | SLC7A11-Ab | 621 | 616 | 616 | 103 |
 
-For each condition the historical refit reproduced every archived arrow and both endpoints exactly. After correction, grid size and location can change. The denominator in the final comparison includes only nonzero pairs at mutual nearest anchors within ¼ of the reference grid spacing. An angle greater than 90° indicates a negative dot product between directions. The arrows describe a two-dimensional projection and do not directly measure lineage transitions.
+For each condition the historical fit matched every archived arrow and both endpoints exactly. After correction, grid size and location can change. The denominator in the final comparison includes only nonzero pairs at mutual nearest anchors within ¼ of the reference grid spacing. An angle greater than 90° indicates a negative dot product between directions. The arrows describe a two-dimensional projection and do not directly measure lineage transitions.
 
 历史重跑中，两组两谱系的全部箭头起止点与归档图一致。严格匹配后，箭头网格的位置和数量可能改变。仅将距离小于原网格间距四分之一、互为最近邻且向量非零的箭头作为可比位置。角度超过 90° 表示两方向的点积为负。箭头表示二维投影，细胞谱系转换的解释需结合更正结果核对。
 

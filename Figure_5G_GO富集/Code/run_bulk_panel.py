@@ -1,7 +1,4 @@
-"""Run the published count-to-enrichment workflow and export one panel's outputs.
-
-执行仓库既有的计数、差异分析、富集及绘图流程，导出所选子图与重算表。
-"""
+"""Analyze bulk RNA-seq counts and write the selected enrichment panel."""
 import argparse
 import os
 import subprocess
@@ -18,7 +15,7 @@ def file_in_panel(repo, panel, filename):
 
 def main(panel):
     parser = argparse.ArgumentParser(
-        description=f"Figure {panel}: count-to-enrichment reanalysis / 从计数重算富集和绘图")
+        description=f"Figure {panel}: enrichment from counts / 从计数计算富集和绘图")
     parser.add_argument("mode", choices=["geo", "featurecounts"],
                         help="GEO transcript counts or independent gene counts / GEO 转录本计数或独立基因计数")
     parser.add_argument("--geo-data", type=Path, required=True,
@@ -37,7 +34,7 @@ def main(panel):
     if args.mode == "geo" and (args.counts_root is not None or args.run_manifest is not None):
         parser.error("--counts-root and --run-manifest apply only to featurecounts")
     repo = args.repository.resolve()
-    engine = file_in_panel(repo, "5G", "reproduce_figure5_GH.R")
+    engine = file_in_panel(repo, "5G", "analyze_figure5_GH.R")
     geo = args.geo_data.resolve(strict=True)
     for name in ("GSE316624_series_matrix.txt.gz", "GSE316624_transcripts_fpkm.txt.gz"):
         if not (geo / name).is_file():
@@ -47,8 +44,6 @@ def main(panel):
         parser.error(f"Output path already exists: {dest}")
     dest.parent.mkdir(parents=True, exist_ok=True)
 
-    # The original joint workflow is identical for both panels. Only the export differs.
-    # 两图共用同一套统计与绘图代码，运行完成后导出此子图涉及的文件。
     keep = ["samples.tsv", "sessionInfo.txt", "DESeq2_CD4.tsv"]
     if panel == "5G":
         stem = "Figure5G_GO_from_counts"
@@ -64,8 +59,7 @@ def main(panel):
         work = Path(temp)
         result = work / "joint-run"
         if args.mode == "geo":
-            # The existing R entry reads ../data relative to its Code directory.
-            # 将 GEO 数据目录映射到原 R 脚本预期的相对路径，复用同一入口和计数汇总。
+            # The R entry resolves its input directory relative to Code/.
             code = work / "Code"
             code.mkdir()
             (code / engine.name).symlink_to(engine)

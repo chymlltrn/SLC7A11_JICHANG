@@ -43,7 +43,7 @@ all$BH_rank_all <- rank(all$p.adjust, ties.method = "min")
 passing <- all[all$ID %in% passing$ID, , drop = FALSE]
 write.csv(all, file.path(out, "all_tested_pathways.csv"), row.names = FALSE)
 write.csv(passing, file.path(out, "all_passing_pathways.csv"), row.names = FALSE)
-# Figure-transcribed categories determine only the audit/figure view, never ORA or FDR.
+# Select the manuscript pathways for display after testing the complete pathway set.
 displayed <- c("mmu04612","mmu05320","mmu04514","mmu04672","mmu04668","mmu04621","mmu04061",
                "mmu04620","mmu04144","mmu04217","mmu04062","mmu04216","mmu04064","mmu04060")
 names_by_id <- setNames(terms$V2, terms$V1)
@@ -71,8 +71,8 @@ if (!nrow(plot_data)) {
 }
 fig <- fig + labs(title = "Mouse macrophage KEGG overrepresentation",
                   subtitle = sprintf("SLC7A11-Ab vs IgG2b | %d of %d manuscript pathways pass", nrow(plot_data), nrow(view)))
-ggsave(file.path(out, "figure4F_reanalysis.pdf"), fig, width = 10, height = 6.5)
-ggsave(file.path(out, "figure4F_reanalysis.png"), fig, width = 10, height = 6.5, dpi = 150)
+ggsave(file.path(out, "figure4F_kegg.pdf"), fig, width = 10, height = 6.5)
+ggsave(file.path(out, "figure4F_kegg.png"), fig, width = 10, height = 6.5, dpi = 150)
 writeLines(c(sprintf("DE symbols: %d; matched symbols: %d; distinct Entrez IDs: %d",
                      length(symbols), length(unique(sig_map$symbol)), length(genes)),
              sprintf("KEGG tested: %d; pass: %d; manuscript terms passing: %d/%d",

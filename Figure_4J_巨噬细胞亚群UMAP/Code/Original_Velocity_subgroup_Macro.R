@@ -1,10 +1,3 @@
-## =========================================================
-## RNA velocity（仅基于已有巨噬细胞Seurat对象 + 现有loom）
-## - 读取已做完聚类与亚群注释的RDS（仅巨噬细胞）
-## - 与loom对齐：样本前缀 + 条形码（C1:BARCODEx ↔ C1_BARCODE-1）
-## - 估计velocity；输出：按亚群（cluster）着色、（可选）按分组着色/分组内独立拟合
-## - 不做重聚类；UMAP若缺失则临时计算
-## =========================================================
 options(stringsAsFactors = FALSE)
 set.seed(2025)
 
@@ -13,52 +6,41 @@ suppressPackageStartupMessages({
   library(RColorBrewer); library(scales); library(dplyr); library(glue); library(ggplot2)
 })
 
-## ---------- 0) 路径 & 参数 ----------
 loom_dir   <- "/data/public_database/Home_data/scRNAseq/1A4_anti/1A4_scRNA/loom_unzip"
 seurat_rds <- "/data/public_database/Home_data/scRNAseq/1A4_anti/1A4_scRNA/Macrophages_final_annotated.rds"
 outdir     <- "/data/public_database/Home_data/scRNAseq/1A4_anti/1A4_scRNA/velocity_macrophages_251104"
 dir.create(outdir, showWarnings = FALSE, recursive = TRUE)
 
-## （占位）你的“亚群列名”（若自动侦测失败请改成正确列名）
 idents_col <- "celltype"
 
-## 你数据中的“分组列名”（存在则启用相应绘图/计算；不存在会自动跳过）
-group_col  <- "group"   # 期望可能是 "1A4_Antibody" / "Control"
+group_col  <- "group"
 
-## velocity 拟合参数（沿用你之前风格）
 deltaT <- 1; kCells <- 30; fit.quantile <- 0.02; n.cores <- 16
 
-## 是否写回loom（本次默认关闭）
 write_back_loom <- FALSE
 
-## ---------- 1) 收集loom ----------
 loom_files <- list.files(loom_dir, pattern = "\\.loom$", full.names = TRUE, recursive = TRUE)
 stopifnot(length(loom_files) > 0)
 
-## ---------- 2) 读Seurat对象（已是巨噬细胞子集 & 已注释） ----------
 message("[*] Loading Seurat object (Macrophages only) ...")
 seu <- readRDS(seurat_rds)
-## 定义映射
-ctrl_levels <- paste0("C", 1:3)  # C1–C3
-anti_levels <- paste0("T", 1:3)  # T1–T3
-## 生成新的分组变量 group
+ctrl_levels <- paste0("C", 1:3)
+anti_levels <- paste0("T", 1:3)
 seu$group <- dplyr::case_when(
   seu$old.ident %in% ctrl_levels ~ "Control",
   seu$old.ident %in% anti_levels ~ "1A4_Antibody",
   TRUE ~ NA_character_
 )
 seu$group <- factor(seu$group, levels = c("Control", "1A4_Antibody"))
-## 快速核对
 table(seu$group, useNA = "ifany")
 addmargins(table(seu$old.ident, seu$group, useNA = "ifany"))
 
-## ---------- 2a) 设定Idents（自动侦测 + 占位回退） ----------
 subcluster_candidates <- c(
-  idents_col,                    # 你手动指定/占位的优先
+  idents_col,
   "macro_subcluster", "subcluster", "Macrophage_subtype",
   "annot", "annotation", "Cluster", "clusters",
   "celltype_sub", "celltype_detail",
-  "seurat_clusters"              # 万能兜底
+  "seurat_clusters"
 )
 valid_cols <- intersect(subcluster_candidates, colnames(seu@meta.data))
 if (length(valid_cols) > 0) {
@@ -69,7 +51,7 @@ if (length(valid_cols) > 0) {
   message("[*] No suitable subcluster column found; keep current Idents(seu).")
 }
 
-## ---------- 2b) 确保有UMAP（若无，则基于现有Assay/PCA临时计算一份） ----------
+# Use the existing UMAP when available.
 has_umap <- "umap" %in% names(seu@reductions)
 if (!has_umap) {
   message("[*] UMAP not found in object; computing a temporary UMAP...")
@@ -84,23 +66,21 @@ if (!has_umap) {
 }
 emb_umap <- Embeddings(seu, "umap")[Cells(seu), , drop = FALSE]
 
-## ---------- 2c) 分组列存在性检测 ----------
 has_group <- group_col %in% colnames(seu@meta.data)
 if (!has_group) {
   message(glue("[*] NOTE: column '{group_col}' not found; group-based plotting will be skipped."))
 }
 
-## ---------- 3) 样本/条形码解析与映射工具 ----------
 extract_sample <- function(v) {
   has_sep <- grepl("[:_]", v)
   out <- ifelse(has_sep, sub("[:_].*$", "", v), NA_character_)
   out
 }
 extract_barcode <- function(v) {
-  core <- sub("^.*[:_]", "", v)  # 去前缀
-  core <- sub("x$", "", core)    # 10x loom尾部 x
-  core <- sub("-1$", "", core)   # Seurat尾部 -1
-  core <- sub("\\.1$", "", core) # 某些流程 .1
+  core <- sub("^.*[:_]", "", v)
+  core <- sub("x$", "", core)
+  core <- sub("-1$", "", core)
+  core <- sub("\\.1$", "", core)
   core
 }
 make_keys <- function(vec) {
@@ -109,12 +89,12 @@ make_keys <- function(vec) {
              stringsAsFactors = FALSE)
 }
 
-## ---------- 4) 读入各loom并与Seurat映射 ----------
+# Match loom barcodes to the Seurat cells.
 emat_list <- list(); nmat_list <- list()
 for (f in loom_files) {
   sid <- tools::file_path_sans_ext(basename(f))
   message(sprintf("[*] Reading loom: %s", sid))
-  ld <- velocyto.R::read.loom.matrices(f)  # list(spliced, unspliced, ambiguous)
+  ld <- velocyto.R::read.loom.matrices(f)
   em <- ld$spliced; nu <- ld$unspliced; rm(ld)
   
   cand <- colnames(seu)
@@ -143,7 +123,6 @@ for (f in loom_files) {
   em <- em[, keep, drop = FALSE]
   nu <- nu[, keep, drop = FALSE]
   
-  ## 去重 & 对齐
   em <- em[, unique(colnames(em)), drop = FALSE]
   nu <- nu[, colnames(em),         drop = FALSE]
   
@@ -152,7 +131,7 @@ for (f in loom_files) {
   invisible(gc())
 }
 
-## ---------- 5) 基因对齐合并 ----------
+# Align gene rows before combining spliced and unspliced counts.
 cbind_sparse_by_rownames <- function(mats) {
   stopifnot(length(mats) >= 1)
   mats <- lapply(mats, function(m) if (!inherits(m, "dgCMatrix")) as(m, "dgCMatrix") else m)
@@ -172,24 +151,23 @@ cbind_sparse_by_rownames <- function(mats) {
 emat_all <- cbind_sparse_by_rownames(emat_list)
 nmat_all <- cbind_sparse_by_rownames(nmat_list)
 
-## 仅保留当前Seurat细胞，并按 Cells(seu) 排序
 cells_common <- intersect(Cells(seu), colnames(emat_all))
 if (length(cells_common) <= 200) stop("交集细胞数过少：", length(cells_common))
 seu      <- subset(seu, cells = cells_common)
 emat_all <- emat_all[, Cells(seu), drop = FALSE]
 nmat_all <- nmat_all[, Cells(seu), drop = FALSE]
-emb_umap <- emb_umap[Cells(seu), , drop = FALSE]  # 重新对齐
+emb_umap <- emb_umap[Cells(seu), , drop = FALSE]
 
-## ---------- 6) 基因过滤（按当前Idents稳健过滤） ----------
+# Filter genes within the annotated cell groups.
 clusters <- Idents(seu)
 emat_f <- filter.genes.by.cluster.expression(emat_all, clusters, min.max.cluster.average = 0.05)
 nmat_f <- filter.genes.by.cluster.expression(nmat_all,  clusters, min.max.cluster.average = 0.02)
 
-## ---------- 7) 挂到Seurat（留痕） ----------
+# Store the spliced and unspliced assays.
 seu[["spliced"]]   <- CreateAssayObject(counts = emat_f)
 seu[["unspliced"]] <- CreateAssayObject(counts = nmat_f)
 
-## ---------- 8) 估计velocity ----------
+# Estimate velocity from spliced and unspliced counts.
 message("[*] Estimating gene-relative velocity ...")
 rvel <- gene.relative.velocity.estimates(
   emat = emat_f,
@@ -199,7 +177,6 @@ rvel <- gene.relative.velocity.estimates(
   cell.emb = emb_umap
 )
 
-## ---------- 9) 调色（JAMA风格 + 亚群色） ----------
 ac <- function(col, alpha = 1) scales::alpha(col, alpha)
 jama <- c(
   ink   = "#374E55",  gold  = "#DFBF44",
@@ -208,11 +185,10 @@ jama <- c(
   gray  = "#80796B"
 )
 
-clusters <- Idents(seu)  # 确保与你前面一致
+clusters <- Idents(seu)
 pal_cluster <- setNames(scales::hue_pal()(length(levels(clusters))), levels(clusters))
 cols_cluster <- pal_cluster[as.character(clusters)]; names(cols_cluster) <- Cells(seu)
 
-## —— 工具1：在 velocity 基底图上标注分群名称（用簇中心点，鲁棒=中位数）——
 label_clusters_on_embedding <- function(emb, clusters, cex = 0.95, col = "#2B2B2B") {
   stopifnot(nrow(emb) == length(clusters))
   cl <- factor(clusters)
@@ -226,7 +202,6 @@ label_clusters_on_embedding <- function(emb, clusters, cex = 0.95, col = "#2B2B2
        cex = cex, col = col, font = 2)
 }
 
-## —— 工具2：画每个簇的“凸包”作为分群轮廓（极浅填充 + 稍深边界）——
 draw_cluster_hulls <- function(emb, clusters, col_map, alpha_fill = 0.05, alpha_border = 0.7, lwd = 0.8) {
   cl <- factor(clusters)
   for (lev in levels(cl)) {
@@ -241,19 +216,16 @@ draw_cluster_hulls <- function(emb, clusters, col_map, alpha_fill = 0.05, alpha_
   }
 }
 
-## 若有group（两组）则给定配色；否则略过
 pal_group <- c("1A4_Antibody" = jama["red"], "Control" = jama["teal"])
 
-## ---------- 10) 输出图：按“亚群/cluster”着色（弱化点，突出箭头 + 标出分群） ----------
 message("[*] Plotting velocity on UMAP (by subcluster) ...")
 
-## 可调参数：弱化点 & 强化箭头 & 更密网格
-cell_alpha  <- 0.08   # 细胞点透明度（越小越淡）
-cell_cex    <- 0.28   # 细胞点大小（越小越不显眼）
-arrow_scale <- 5.0    # 箭头更醒目（长度缩放）
-arrow_lwd   <- 1.2    # 箭头线更粗
-grid_n      <- 60     # 网格更密，箭头分布更“满”
-min_mass    <- 0.35   # 网格最小细胞质量阈值（略降可更均匀）
+cell_alpha  <- 0.08
+cell_cex    <- 0.28
+arrow_scale <- 5.0
+arrow_lwd   <- 1.2
+grid_n      <- 60
+min_mass    <- 0.35
 
 pdf(file.path(outdir, "velocity_umap_by_subcluster.pdf"), width = 8, height = 6)
 velocyto.R::show.velocity.on.embedding.cor(
@@ -262,24 +234,20 @@ velocyto.R::show.velocity.on.embedding.cor(
   n = 200, scale = "sqrt",
   cell.colors = ac(cols_cluster, alpha = cell_alpha),
   cex = cell_cex,
-  ## 关键：函数内部用 pch=16，是无描边实心点；这里靠透明度+尺寸来“隐身”
   arrow.scale = arrow_scale,
   show.grid.flow = TRUE, min.grid.cell.mass = min_mass,
   grid.n = grid_n, arrow.lwd = arrow_lwd,
   do.par = FALSE,
   main = "Velocity on UMAP (colored by subcluster)"
 )
-## 在同一底图上标注“分群”：先画簇凸包，再打标签（让箭头保持视觉主角）
 draw_cluster_hulls(emb_umap, clusters, pal_cluster, alpha_fill = 0.06, alpha_border = 0.8, lwd = 0.9)
 label_clusters_on_embedding(emb_umap, clusters, cex = 0.95, col = "#2B2B2B")
 dev.off()
 
-## UMAP互证（亚群标签）——保持简洁，但显式标注簇名
 pdf(file.path(outdir, "UMAP_subcluster_labeled.pdf"), width = 7.2, height = 6)
 print(DimPlot(seu, reduction = "umap", group.by = idents_col, label = TRUE, repel = TRUE))
 dev.off()
 
-## ---------- 10b) （可选）按group着色/分组内独立拟合（沿用同样风格） ----------
 if (has_group) {
   grp_vals <- as.character(seu@meta.data[[group_col]])
   if (!all(sort(unique(grp_vals)) %in% names(pal_group))) {
@@ -289,7 +257,6 @@ if (has_group) {
   }
   cols_group <- setNames(unname(pal_group[grp_vals]), Cells(seu))
   
-  ## 按group着色的velocity整图（弱化点、凸包 + 标签仍按亚群）
   pdf(file.path(outdir, "velocity_umap_by_group.pdf"), width = 8, height = 6)
   velocyto.R::show.velocity.on.embedding.cor(
     emb = emb_umap,
@@ -301,18 +268,16 @@ if (has_group) {
     grid.n = grid_n, arrow.lwd = arrow_lwd, do.par = FALSE,
     main = "Velocity on UMAP (colored by group)"
   )
-  ## 仍然叠加分群轮廓+标签（让读者在group配色下也能看到簇结构）
   draw_cluster_hulls(emb_umap, clusters, pal_cluster, alpha_fill = 0.06, alpha_border = 0.8, lwd = 0.9)
   label_clusters_on_embedding(emb_umap, clusters, cex = 0.95, col = "#2B2B2B")
   dev.off()
   
-  ## UMAP互证（group）
   pdf(file.path(outdir, "UMAP_by_group.pdf"), width = 7.2, height = 6)
   print(DimPlot(seu, reduction = "umap", group.by = group_col) +
           scale_color_manual(values = pal_group))
   dev.off()
   
-  ## —— 分组内“独立拟合”保持相同视觉规范 —— ##
+  # Fit each treatment group separately.
   compute_and_plot_velocity_subset <- function(
     seu, emat_all, nmat_all, cells_subset, emb_umap,
     outfile, title,
@@ -333,7 +298,6 @@ if (has_group) {
       deltaT = 1, kCells = kCells, fit.quantile = fit.quantile,
       n.cores = n.cores, cell.emb = emb_sub
     )
-    ## 颜色与凸包以“全集的簇调色”为准，保证视觉一致
     cols_sub <- pal_cluster[as.character(clust_sub)]; names(cols_sub) <- cells_subset
     
     pdf(outfile, width = 8, height = 6)
@@ -380,13 +344,10 @@ if (has_group) {
     warning(glue("组 {levs_g[2]} 细胞数过少（{length(cells_B)}），跳过独立拟合。"))
   }
 }
-## ========================= 仅绘图：两个 group 的 velocity 可视化（顺序配色版） =========================
-## 依赖：seu, emb_umap, outdir, group_col, idents_col 已在上文定义
 suppressPackageStartupMessages({
   library(glue); library(scales)
 })
 
-## ---------- 0) 固定的颜色面板（按顺序循环分配；不与名称匹配） ----------
 celltype_l4_levels <- c("Tumor", "Macrophage","Monocyte",
                         "TA Cell", "T cell","B cell",
                         "Neutrophil", "Epithelial","NK", "Fibroblast","Endothelial", "Mast",
@@ -395,7 +356,6 @@ celltype_l4_colors <- c("#E64B35FF", "#4DBBD5FF","#2F70AF", "#F1BAA1", "#F39B7FF
                         "#3C5488FF", "#00A087FF", "#8491B4FF", "#91D1C2FF", "#AA1803",
                         "#7E6148FF", "#B09C85FF", "black")
 
-## ---------- 1) 辅助函数（标签/凸包按给定 col_map 着色；不做名称匹配） ----------
 if (!exists("label_clusters_on_embedding")) {
   label_clusters_on_embedding <- function(emb, clusters, cex = 0.95,
                                           col_map = NULL, default_col = "#2B2B2B") {
@@ -437,64 +397,53 @@ if (!exists("draw_cluster_hulls")) {
   }
 }
 
-## ---------- 2) 选择“亚群注释”来源 ----------
 stopifnot(group_col %in% colnames(seu@meta.data))
 if (exists("idents_col") && is.character(idents_col) && idents_col %in% colnames(seu@meta.data)) {
-  cluster_labels <- as.character(seu@meta.data[[idents_col]])   # 你的 Macrophage 亚群注释列
+  cluster_labels <- as.character(seu@meta.data[[idents_col]])
 } else {
-  cluster_labels <- as.character(Idents(seu))                    # 或者用 active.ident
+  cluster_labels <- as.character(Idents(seu))
 }
 names(cluster_labels) <- Cells(seu)
 
-## ---------- 3) 基于“亚群的 factor 顺序”构建顺序配色映射 ----------
-## 说明：不和名称匹配，直接按 levels 顺序把 celltype_l4_colors 轮流分给各亚群
-levs_all <- levels(factor(cluster_labels))  # 保留原有 factor 顺序（建议你在上游就把 Idents 的 levels 排好）
+# Assign colors in factor-level order.
+levs_all <- levels(factor(cluster_labels))
 pal_for_clusters <- setNames(
   rep(celltype_l4_colors, length.out = length(levs_all)),
   levs_all
 )
 
-## 是否让“文字标签颜色”使用 panel（TRUE）或统一色（FALSE）
 label_use_palette <- TRUE
 label_default_col <- "#2B2B2B"
-## 文字描边（无依赖版）：先画一圈黑边，再画彩色正字
 text_stroke <- function(x, y, labels,
-                        col,                  # 正文字颜色
+                        col,
                         cex = 0.95, font = 2,
-                        stroke_col = "black", # 描边颜色
-                        stroke = 0.9,         # 描边粗细（相对，调这一个就行）
+                        stroke_col = "black",
+                        stroke = 0.9,
                         ...) {
-  # 根据字符尺寸自适应偏移，确保不同设备上粗细一致
   dx <- strwidth("W",  cex = cex) * stroke / 25
   dy <- strheight("W", cex = cex) * stroke / 25
   offs <- rbind(
     c(-1, 0), c(1, 0), c(0, -1), c(0, 1),
     c(-1,-1), c(-1, 1), c(1,-1), c(1, 1)
   )
-  # 允许越界描边（比如刚好在边上）
   old_xpd <- par("xpd"); on.exit(par(xpd = old_xpd), add = TRUE); par(xpd = NA)
   apply(offs, 1, function(o)
     text(x + o[1]*dx, y + o[2]*dy, labels, cex = cex, font = font,
          col = stroke_col, ...))
-  # 正字覆盖
   text(x, y, labels, cex = cex, font = font, col = col, ...)
 }
 
-## 每个细胞的点颜色（弱化显示，但仍与亚群对应）
 cols_per_cell <- setNames(unname(pal_for_clusters[cluster_labels]), Cells(seu))
 
-## ---------- 4) 可调视觉参数 ----------
-cell_alpha  <- 0.3   # 点透明度（0~1）
-cell_cex    <- 0.25    # 点大小
-arrow_scale <- 3.0    # 箭头长度缩放
-arrow_lwd   <- 1    # 箭头线宽
-grid_n      <- 30     # 箭头网格密度
-min_mass    <- 0.35   # 网格最小细胞质量阈值
+cell_alpha  <- 0.3
+cell_cex    <- 0.25
+arrow_scale <- 3.0
+arrow_lwd   <- 1
+grid_n      <- 30
+min_mass    <- 0.35
 
-## —— 工具：透明度包装（避免依赖 scales）——
 alpha_col <- function(col, alpha = 1) grDevices::adjustcolor(col, alpha.f = alpha)
 
-## —— 工具：对过浅的颜色自动加深（提高清晰度）——
 safe_darken_col <- function(cols, factor = 0.8, min_lum = 0.65) {
   cols <- as.character(cols)
   vapply(cols, function(cl) {
@@ -508,7 +457,6 @@ safe_darken_col <- function(cols, factor = 0.8, min_lum = 0.65) {
   }, FUN.VALUE = character(1))
 }
 
-## —— 工具：简单“排斥”算法，避免标签重叠（基于文本包围盒）——
 repel_labels <- function(x, y, labels, cex = 0.95, max_iter = 200, step = 0.02, margin = 0.01) {
   stopifnot(length(x) == length(y), length(labels) == length(x))
   xy <- cbind(x, y)
@@ -532,14 +480,12 @@ repel_labels <- function(x, y, labels, cex = 0.95, max_iter = 200, step = 0.02, 
       }
     }
     if (!moved) break
-    ## 保持在绘图区内，留一点边距
     xy[,1] <- pmin(pmax(xy[,1], usr[1] + margin * dx), usr[2] - margin * dx)
     xy[,2] <- pmin(pmax(xy[,2], usr[3] + margin * dy), usr[4] - margin * dy)
   }
   xy
 }
 
-## ---------- 5) 遍历 group 绘图（修复轴范围/裁切/空level/箭头位置） ----------
 grp_vals <- as.character(seu@meta.data[[group_col]])
 levs_g   <- sort(unique(grp_vals))
 
@@ -551,18 +497,15 @@ for (g in levs_g) {
   }
   emb_g <- emb_umap[cells_g, , drop = FALSE]
   
-  ## 统一坐标范围：extendrange + 适度留白（避免裁切）
   xr  <- range(emb_g[,1]); yr <- range(emb_g[,2])
   pad <- 0.1
   xlim <- extendrange(xr, f = pad)
   ylim <- extendrange(yr, f = pad)
   
-  ## 设备尺寸根据纵横比自适应
   asp <- diff(ylim) / diff(xlim)
   W <- 7
   H <- max(6, W * asp)
   
-  ## 读入/选择 rvel
   safe_g  <- gsub("[^A-Za-z0-9._-]", "_", g)
   rvel_fp <- file.path(outdir, glue("velocity_rvel_group_{safe_g}.rds"))
   if (!file.exists(rvel_fp)) {
@@ -575,31 +518,26 @@ for (g in levs_g) {
     rvel_use <- readRDS(rvel_fp)
   }
   
-  ## 该组内实际出现的亚群 + 颜色映射（去掉空 level 防止 NA 质心）
   cl_g0      <- factor(cluster_labels[cells_g], levels = levs_all)
   cl_g       <- droplevels(cl_g0)
   levs_here  <- levels(cl_g)
   pal_g_map  <- pal_for_clusters[levs_here]
   
-  ## 出图：先开空画布（固定坐标系），再叠 velocity/点/凸包/标签
   pdf(file.path(outdir, glue("velocity_umap_group_{safe_g}_PLOT_only.pdf")),
       width = W, height = H, pointsize = 12)
   
-  ## 固定坐标，不要额外扩展；留出适中的边距
   par(xaxt = "n", yaxt = "n", bty = "n",
       xaxs = "i", yaxs = "i",
       mar  = c(4.5, 4.5, 2.0, 2.0))
   
-  ## 空面板，锁定坐标范围
   plot(NA, NA, type = "n", xlim = xlim, ylim = ylim, xlab = "", ylab = "", axes = FALSE)
   
-  ## 背景 velocity（与面板使用完全一致的 xlim/ylim）
   velocyto.R::show.velocity.on.embedding.cor(
     emb = emb_g,
     vel = rvel_use,
     n = 200,
     scale = "sqrt",
-    cell.colors = alpha_col(pal_for_clusters[as.character(cl_g)], alpha = 0.0), # 我们自己叠点
+    cell.colors = alpha_col(pal_for_clusters[as.character(cl_g)], alpha = 0.0),
     cex = cell_cex,
     arrow.scale = arrow_scale,
     show.grid.flow = TRUE,
@@ -611,7 +549,6 @@ for (g in levs_g) {
     main = glue("Velocity on UMAP — {g}（Macrophage 亚群，顺序配色）")
   )
   
-  ## 叠点（圈+填充同色系）
   cols_core   <- pal_for_clusters[as.character(cl_g)]
   cols_border <- alpha_col(safe_darken_col(cols_core, factor = 0.8, min_lum = 0.70), alpha = 0.65)
   cols_fill   <- alpha_col(cols_core, alpha = max(0.22, cell_alpha * 1.5))
@@ -620,7 +557,6 @@ for (g in levs_g) {
          pch = 21, cex = cell_cex,
          col = cols_border, bg = cols_fill, lwd = 0.2)
   
-  ## 凸包（只遍历真实出现的 level）
   for (lev in levs_here) {
     idx <- which(cl_g == lev)
     if (length(idx) >= 3) {
@@ -633,7 +569,7 @@ for (g in levs_g) {
     }
   }
   
-  ## 标签（质心 -> 排斥 -> 描边）
+  # Place labels at cluster centers and adjust overlapping boxes.
   centers <- t(sapply(levs_here, function(lev) colMeans(emb_g[cl_g == lev, , drop = FALSE])))
   rownames(centers) <- levs_here
   
@@ -652,7 +588,7 @@ for (g in levs_g) {
               col = label_cols[rownames(centers)],
               stroke_col = "black", stroke = 1.0)
   
-  ## 轴向小箭头：移到绘图区“内侧”3%，避免被 PDF 裁掉
+  # Inset the axis indicators to avoid clipping.
   x0 <- xlim[1] + 0.03 * dx
   y0 <- ylim[1] + 0.03 * dy
   arrows(x0, y0, x0 + 0.09 * dx, y0,        length = 0.08, lwd = 1.1)

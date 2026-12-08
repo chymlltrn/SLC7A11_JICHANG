@@ -1,4 +1,4 @@
-"""Plot archived cell embeddings / 从归档坐标重绘细胞亚型。"""
+"""Plot cell subtypes using the supplied UMAP coordinates."""
 from pathlib import Path
 import argparse
 import numpy as np

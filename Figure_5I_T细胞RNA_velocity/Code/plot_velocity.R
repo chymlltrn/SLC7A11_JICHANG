@@ -1,5 +1,4 @@
 # Plot both fitted conditions. Called by run_velocity.R.
-## ========================= 仅绘图：两个 group 的 velocity 可视化（顺序配色版，T cells） =========================
 suppressPackageStartupMessages({ library(glue); library(scales) })
 
 celltype_l4_levels <- c("Tumor","Macrophage","Monocyte","TA Cell","T cell","B cell",
@@ -65,13 +64,12 @@ text_stroke <- function(x, y, labels, col, cex = 0.95, font = 2, stroke_col = "b
 
 cols_per_cell <- setNames(unname(pal_for_clusters[cluster_labels]), Cells(seu))
 
-## —— 仅绘图部分也同步采用更“克制”的箭头参数 ——  #
 cell_alpha  <- 0.3
 cell_cex    <- 0.25
-arrow_scale <- 3.0   # 修改
+arrow_scale <- 3.0
 arrow_lwd   <- 1
-grid_n      <- 30    # 修改
-min_mass    <- 1.0   # 修改
+grid_n      <- 30
+min_mass    <- 1.0
 
 alpha_col <- function(col, alpha = 1) grDevices::adjustcolor(col, alpha.f = alpha)
 safe_darken_col <- function(cols, factor = 0.8, min_lum = 0.65) {
@@ -164,8 +162,8 @@ for (g in levs_g) {
     cex = cell_cex,
     arrow.scale = arrow_scale,
     show.grid.flow = TRUE,
-    min.grid.cell.mass = min_mass,   # 修改
-    grid.n = grid_n,                 # 修改
+    min.grid.cell.mass = min_mass,
+    grid.n = grid_n,
     arrow.lwd = arrow_lwd,
     do.par = FALSE,
     xlim = xlim, ylim = ylim,

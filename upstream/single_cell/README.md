@@ -28,13 +28,13 @@ Rscript reprocess_lineages.R "$ALL" "$MAC" "$T" "$OUT/lineages"
 
 ## Starting from the count matrices / 从计数矩阵开始
 
-`reprocess_10x.R` reruns the recovered all-cell workflow. It creates a Seurat RNA assay, retains genes detected in at least three cells, applies the archived QC thresholds (`nFeature_RNA > 200`, `nFeature_RNA < 8000`, `percent.mt < 15`), and verifies the retained counts against the archived object. It log-normalizes, scores cell cycle, selects variable genes, scales, runs PCA and integrates by sample with Harmony (lambda 2). UMAP and clustering use Harmony dimensions 1–25 and clustering resolution 1. The recovered script scaled expression without specifying regression covariates. The preprint describes cell-cycle regression. This implementation follows the recovered script.
+`reprocess_10x.R` processes the six all-cell count matrices. It creates a Seurat RNA assay, retains genes detected in at least three cells, applies the archived QC thresholds (`nFeature_RNA > 200`, `nFeature_RNA < 8000`, `percent.mt < 15`), and verifies the retained counts against the archived object. It log-normalizes, scores cell cycle, selects variable genes, scales, runs PCA and integrates by sample with Harmony (lambda 2). UMAP and clustering use Harmony dimensions 1–25 and clustering resolution 1. The archived script scaled expression without regression covariates. The preprint describes cell-cycle regression.
 
 脚本从六套矩阵计算质控、标准化、细胞周期得分、可变基因、PCA、Harmony、UMAP 与聚类。细胞周期处理按找回的原脚本执行。预印本描述了回归，原代码实际进行了打分，随后调用 `ScaleData` 时没有指定回归变量。初始 72,231 个条形码中保留 71,027 个细胞，32,136 个基因在每个保留细胞内的计数均与历史对象一致。
 
-The script exports independently estimated clusters and embeddings. It also computes S5A marker statistics from newly normalized expression and the archived cluster assignments. The archived labels provide a distinct reference for evaluating newly estimated clusters. Exact plot-data replay for the historical embeddings uses the archived coordinates in `figures_from_annotated_objects.R`.
+The script exports independently estimated clusters and embeddings. It also computes S5A marker statistics from newly normalized expression and the archived cluster assignments. The archived labels provide a distinct reference for evaluating newly estimated clusters. The manuscript embedding uses the archived coordinates exported by `figures_from_annotated_objects.R`.
 
-脚本分别输出新计算的聚类、坐标，以及沿用历史聚类并以新归一化表达重算的 S5A 标记基因结果。复绘文章保存的 UMAP 坐标时使用归档对象。
+脚本分别输出新计算的聚类、坐标，以及沿用历史聚类并以新归一化表达重算的 S5A 标记基因结果。稿图的 UMAP 坐标取自归档对象。
 
 ## Figure inputs and agreement / 逐图输入与核验
 
@@ -48,13 +48,13 @@ The script exports independently estimated clusters and embeddings. It also comp
 | S5A | Seurat DotPlot computes mean expression, fraction expressing and scaled mean for 39 genes across 28 archived clusters. All 1,092 combinations agree. 39 个基因 × 28 簇，三项图层统计量均一致。 |
 | S5B | Counts and percentages are calculated within individual samples using the all-cell annotation. C1 has 13,805 and T2 has 11,941 cells. All 26 counts agree. The panel displays 24 percentages (12 classes), with Epithelial included in both denominators. 两个单样本的 26 个计数一致。稿图展示 12 类细胞及其 24 个百分比，Epithelial 计入各自分母。 |
 
-The composition files also include the other four libraries as supplementary output. The figure plots use the individual samples C1 and T2. Group-pooled summaries would have different denominators. Replay checks compare numerical source values. Plot styling is reconstructed.
+The composition files also include the other four libraries as supplementary output. The figure plots use the individual samples C1 and T2. Group-pooled summaries would have different denominators. The numerical comparison uses the source table. The original graphics settings are unavailable.
 
 比例表另外导出了其余四个文库的结果。稿图的分母分别来自 C1、T2 各自的细胞，不能用合并三个文库后的分母替换。核验对照的是绘图数值。字体、配色和版式为重新绘制。
 
 ### Figure 4C multiple testing / 图 4C 多重检验
 
-Within each major cell type, `FindMarkers` compares cells from T1/T2/T3 with cells from C1/C2/C3 using the Wilcoxon rank-sum test, `min.pct = 0.25` and `logfc.threshold = 0.25`. Adjust the raw p-values with Bonferroni across all genes retained for testing in **that cell type** (335–2,771 genes), retain adjusted p < 0.05, and count the signs of `avg_log2FC`. This reconstruction matches 26/26 aggregate counts. Seurat's default adjustment across the 32,136 genes in the RNA assay matches 5/26 counts. Limiting the cells to C1 and T2 matches 1/26 with either adjustment. The published method specifies Bonferroni. Its denominator was identified by comparing the alternative implementations against the archived table. The historical full gene lists and original differential-expression script were unavailable for an independent comparison of gene identities.
+Within each major cell type, `FindMarkers` compares cells from T1/T2/T3 with cells from C1/C2/C3 using the Wilcoxon rank-sum test, `min.pct = 0.25` and `logfc.threshold = 0.25`. Adjust the raw p-values with Bonferroni across all genes retained for testing in **that cell type** (335–2,771 genes), retain adjusted p < 0.05, and count the signs of `avg_log2FC`. This approach matches all 26 aggregate counts. Seurat's default adjustment across the 32,136 genes in the RNA assay matches 5/26 counts. Limiting the cells to C1 and T2 matches 1/26 with either adjustment. The published method specifies Bonferroni. Its denominator was identified by comparing the alternative implementations against the archived table. The historical full gene lists and original differential-expression script were unavailable for an independent comparison of gene identities.
 
 各大类中比较治疗组与对照组，进行细胞水平 Wilcoxon 检验。以该细胞类型通过表达比例和效应量预筛选、实际进入检验的基因数作为 Bonferroni 校正分母，按校正后 p < 0.05 及 fold change 正负计数，得到了原表全部 26 项。Seurat 默认对整个 RNA assay 的 32,136 个基因校正，只吻合 5 项。仅选 C1 与 T2 时，两种校正均只吻合 1 项。校正分母由复核时对照归档表识别；历史逐基因清单和当年的差异分析脚本仍待找回，因此逐基因身份未能与历史结果独立核对。
 
@@ -66,24 +66,24 @@ Within each major cell type, `FindMarkers` compares cells from T1/T2/T3 with cel
 
 ## Independent rerun results / 独立复算结果
 
-The six raw matrices contain 72,231 barcodes. After QC, all RNA counts for 32,136 genes in 71,027 retained cells match the archive. With the archived cell partition, newly normalized counts reproduce all three S5A statistics for every one of the 1,092 gene–cluster combinations. With clustering estimated anew, an earlier run yielded 29 clusters compared with 28 archived clusters (adjusted Rand index 0.763185). The independently computed all-cell embedding and partition are provided as reanalysis outputs. The archived-object entry point preserves the manuscript coordinates.
+The six raw matrices contain 72,231 barcodes. After QC, all RNA counts for 32,136 genes in 71,027 retained cells match the archive. With the archived cell partition, all three S5A statistics calculated from newly normalized counts match the archive for every one of the 1,092 gene–cluster combinations. With clustering estimated anew, an earlier run yielded 29 clusters compared with 28 archived clusters (adjusted Rand index 0.763185). The independently computed all-cell embedding and partition are provided as reanalysis outputs. The archived-object entry point preserves the manuscript coordinates.
 
 从六套矩阵按相同 QC 得到历史细胞清单并逐项验证 RNA 计数。采用历史分簇时，S5A 的三个统计量精确一致。此前一次独立重聚类得到 29 簇，归档为 28 簇，调整兰德指数为 0.763185。
 
-Both lineage reruns recover exactly the archived cluster membership up to cluster numbering (adjusted Rand index 1 for each) and the same 2,000 variable genes. The macrophage run yields eight clusters; the T-cell run yields ten computational clusters with nine biological labels, including two clusters annotated CD8_Tex. The newly estimated UMAP coordinates differ from the archived coordinates. The per-panel redraw scripts use the saved coordinates for the manuscript embedding.
+For both lineages, the cluster memberships match the archive up to cluster numbering (adjusted Rand index 1), and the sets of 2,000 variable genes are identical. The macrophage run yields eight clusters; the T-cell run yields ten computational clusters with nine biological labels, including two clusters annotated CD8_Tex. The newly estimated UMAP coordinates differ from the archived coordinates. The per-panel plotting scripts use the saved coordinates for the manuscript embedding.
 
-两个谱系的重算与原簇成员归属完全一致，可变基因均为相同的 2,000 个。T 细胞的十个计算簇对应九种生物学亚型，其中两个簇原注释均为 CD8_Tex。精确复绘稿图的 UMAP 使用各图目录内的保存坐标重绘入口。
+两个谱系的重算与原簇成员归属完全一致，可变基因均为相同的 2,000 个。T 细胞的十个计算簇对应九种生物学亚型，其中两个簇原注释均为 CD8_Tex。各图目录中的绘图脚本可读取归档 UMAP 坐标。
 
-The alternative 4C count-matrix command reads and quality-filters the six 10X libraries, imports only cell IDs, sample IDs and historical major cell types from the annotation table, and renormalizes counts before testing. The annotation table is produced by the archived-object replay. Neither the UMAP columns in that table nor the historical DEG counts are used in this route.
+The alternative 4C count-matrix command reads and quality-filters the six 10X libraries, imports only cell IDs, sample IDs and historical major cell types from the annotation table, and renormalizes counts before testing. The annotation table comes from the archived Seurat object. Neither the UMAP columns in that table nor the historical DEG counts are used in this route.
 
 4C 也可从六份 10X 计数矩阵直接质控，再按历史细胞大类标签重新做标准化、差异检验和绘图。传入的注释表仅用于条形码、样本和细胞类型，UMAP 坐标、原 DEG 计数均不参与此次计算。
 
-The `finish_all_cell_figures.R` step reapplies the recovered cluster-to-class mapping to the archived 28-cluster IDs, joins classes to the freshly processed cells by barcode, and calculates S5B composition. It also plots the new and saved UMAPs using these recovered classes. All 78 cell-type-by-sample counts match. The lineage script propagates historical names to fresh clusters only when cluster membership agrees exactly up to a permutation; when that check passes, it calculates 5B from the fresh T-cell clustering.
+The `finish_all_cell_figures.R` step reapplies the archived cluster-to-class mapping to the archived 28-cluster IDs, joins classes to the freshly processed cells by barcode, and calculates S5B composition. It also plots the new and saved UMAPs using these class labels. All 78 cell-type-by-sample counts match. The lineage script propagates historical names to fresh clusters only when cluster membership agrees exactly up to a permutation; when that check passes, it calculates 5B from the fresh T-cell clustering.
 
 `finish_all_cell_figures.R` 复用原始 28 簇到 13 类细胞的注释规则，按条形码连接新计算的细胞，分别画出新旧嵌入并重算 S5B，各文库合计 78 项计数全部一致。谱系复算脚本仅在新旧计算簇成员完全相同后将原亚型名称映射到新簇，再用新的 T 细胞分簇重算 5B。
 
-The count-matrix and normalized-object routes produced the same 19,827 tested gene-by-cell-type rows (including gene IDs, effect sizes, expression fractions and p-values) and all 26 Figure 4C counts. Independently reclustered T cells reproduced all 54 subtype-by-sample counts for 5B, including the 18 entries shown for C1 and T2.
+The count-matrix and normalized-object routes produced the same 19,827 tested gene-by-cell-type rows (including gene IDs, effect sizes, expression fractions and p-values) and all 26 Figure 4C counts. Independently reclustered T cells matched all 54 subtype-by-sample counts for 5B, including the 18 entries shown for C1 and T2.
 
-原始计数矩阵入口与归一化对象入口均生成相同的 19,827 行基因－细胞类型检验结果，包括基因标识、效应量、表达比例、p 值，26 个图中计数全部一致。独立重聚类的 T 细胞结果也复现了 5B 全六文库的 54 项计数，其中 C1 与 T2 对应稿图 18 项。
+原始计数矩阵入口与归一化对象入口均生成相同的 19,827 行基因－细胞类型检验结果，包括基因标识、效应量、表达比例、p 值，26 个图中计数全部一致。T 细胞独立聚类也得到与 5B 一致的六文库 54 项计数，其中 C1 与 T2 对应稿图 18 项。
 
 The original single-cell read-processing commands and custom reference were unavailable. Inputs for these analyses start at the six count matrices or six loom files. / 单细胞读段原始处理命令及定制参考未找回，复跑从六份计数矩阵或六份 loom 开始。[Raw runs and input records / 原始读段与输入记录](../../DATA_AVAILABILITY.md)

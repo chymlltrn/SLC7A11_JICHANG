@@ -1,7 +1,6 @@
-"""Run a provenance-preserving historical velocyto.R script on isolated outputs.
+"""Run velocyto.R on loom counts and Seurat annotations.
 
-The source archive retains absolute server paths. This adapter changes input/output
-paths and core count, and audits barcode matches. The default requires the source sample to agree.
+Strict matching requires the library and cell barcode to agree.
 """
 import argparse
 import os
@@ -31,8 +30,8 @@ def main():
         if count != 1:
             parser.error("Unexpected historical path assignment: " + name)
     code = re.sub(r'n\.cores\s*(<-|=)\s*16\b', r'n.cores \1 as.integer(Sys.getenv("SLC_CORES"))', code)
-    audit_after = "keep <- which(!is.na(m))"
-    if code.count(audit_after) != 1:
+    matched_rows = "keep <- which(!is.na(m))"
+    if code.count(matched_rows) != 1:
         parser.error("Unexpected historical barcode matching block.")
     if args.matching == "strict":
         match_line = "m  <- match(s1, s2)"
@@ -55,7 +54,7 @@ def main():
   write.table(as.data.frame(with(sample_check, table(expected, selected))),
               file.path(outdir, "sample_matching_counts.tsv"), sep="\\t", row.names=FALSE, quote=FALSE)
   """)
-    code = code.replace(audit_after, audit_after + '''
+    code = code.replace(matched_rows, matched_rows + '''
   matched_fallback <- intersect(keep, need_fallback)
   cat(sprintf("BARCODE_AUDIT %s mapped=%d fallback=%d cross_sample=%d\\n", sid,
               length(keep), length(matched_fallback),
