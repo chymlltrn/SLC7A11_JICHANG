@@ -42,7 +42,7 @@ d$features.plot<-factor(d$features.plot,levels=unique(d$features.plot))
 d$id<-factor(d$id,levels=as.character(0:27))
 p<-ggplot(d,aes(features.plot,id))+geom_point(aes(size=pct.exp,color=avg.exp.scaled))+
   scale_radius(range=c(0,8))+scale_color_gradient(low='lightgrey',high='red')+
-  guides(size=guide_legend(title='Percent Expressed'),color=guide_colorbar(title='Average Expression'))+
+  guides(size=guide_legend(title='Percent Expressed',order=1),color=guide_colorbar(title='Average Expression',order=2))+
   cowplot::theme_cowplot()
 
 p_bubble <- p +
