@@ -1,4 +1,4 @@
-# Figure 5G · GO enrichment / GO 富集
+# Figure 5G · 从基因计数计算 GO 富集 / GO enrichment from gene counts
 
 CD4、CD8 T 细胞各展示十个 GO 条目。 / The panel shows ten GO terms each for CD4 and CD8 T cells.
 

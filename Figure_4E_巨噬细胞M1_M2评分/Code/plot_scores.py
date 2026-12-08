@@ -13,10 +13,11 @@ from scipy.stats import mannwhitneyu
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("branch", type=Path, help="Directory containing per_cell.csv.gz, sample_medians.tsv and results.tsv.")
-parser.add_argument("output", type=Path, help="A new or empty directory for the plots and P-value table.")
+parser.add_argument("output", type=Path, help="Directory for the plots and P-value table.")
 parser.add_argument("--title", default="Figure 4E macrophage signature scores")
+parser.add_argument("--overwrite", action="store_true", help="Allow the figure and its P-value table to be written in a nonempty directory.")
 args = parser.parse_args()
-if args.output.is_dir() and any(args.output.iterdir()):
+if not args.overwrite and args.output.is_dir() and any(args.output.iterdir()):
     parser.error("Provide a new or empty output directory.")
 args.output.mkdir(parents=True, exist_ok=True)
 groups = ["IgG2b", "SLC7A11-Ab"]

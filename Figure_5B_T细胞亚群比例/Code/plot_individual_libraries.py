@@ -41,6 +41,8 @@ def main():
     args = parser.parse_args()
     args.output.parent.mkdir(parents=True, exist_ok=True)
     d = pd.read_csv(args.input).set_index(["sample", "celltype"])
+    if "proportion_percent" not in d.columns:
+        d = d.rename(columns={"proportion": "proportion_percent"})
     subset = d.loc[["C1", "T2"]]
     if not subset.index.is_unique or not all(
         set(subset.loc[s].index) == set(SUBTYPES) for s in ["C1", "T2"]

@@ -1,4 +1,4 @@
-# Figure 5H · KEGG enrichment / KEGG 富集
+# Figure 5H · 从基因计数计算 KEGG 富集 / KEGG enrichment from gene counts
 
 展示 CD4 T 细胞的前二十条 KEGG 通路。 / The panel shows the top twenty KEGG pathways in CD4 T cells.
 

@@ -1,6 +1,17 @@
 # 运行指南 / Run guide
 
-从仓库根目录运行。 / Run from the repository root.
+从代码库根目录运行。将 `--data-root` 指向含各子图输入文件夹的目录。
+
+Run from the code repository root. Set `--data-root` to the directory containing the panel input folders.
+
+```sh
+python3 scripts/plot_figures.py --panel Figure_5A --data-root /path/to/plot-inputs --out results
+python3 scripts/plot_figures.py --set all --data-root /path/to/plot-inputs --out results
+```
+
+各图的输入和脚本见[子图索引](README.md)。 / See the [figure index](README.md) for each panel’s inputs and plotting script.
+
+## 上游分析 / Upstream analyses
 
 | 流程 / Workflow | 入口 / Guide |
 |---|---|
@@ -10,12 +21,3 @@
 | Bulk 读段质控 / Bulk read quality | [FastQC](upstream/bulk_fastqc/README.md) |
 | 比对与计数 / Alignment and counting | [HISAT2 and featureCounts](upstream/bulk_alignment/README.md) |
 | 差异表达与富集 / Differential expression and enrichment | [Figures 5G–H](upstream/bulk_alignment/README_gene_counts.md) |
-
-作图表按 `<子图目录>/Source_data/` 存放。 / Place plotting inputs under `<panel-directory>/Source_data/`.
-
-```sh
-python3 scripts/plot_figures.py --set all --dry-run
-python3 scripts/plot_figures.py --panel Figure_4H --data-root /path/to/plot-inputs --out results
-```
-
-Figure 4B、4E、4F、5G、5H 请使用各自的作图脚本。 / For Figures 4B, 4E, 4F, 5G and 5H, use the individual scripts in the [figure index / 子图索引](README.md).

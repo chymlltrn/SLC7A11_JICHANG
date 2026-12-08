@@ -1,16 +1,15 @@
 # Figure 4E
 
-[巨噬细胞 M1、M2 评分及 M1/M2 比值绘图代码 / Plot macrophage M1 and M2 scores and their ratio](plot_scores.py)
+根据 MSigDB Coates 基因集的逐细胞评分及文库中位数，绘制 M1、M2 与 M1/M2。 / Plot M1, M2 and M1/M2 using per-cell MSigDB Coates scores and library medians.
+
+[绘图脚本 / Plotting script](plot_scores.py)
+
+输入文件 / Input files · `per_cell.csv.gz`, `sample_medians.tsv`, `results.tsv`
+
+从代码库根目录运行。 / Run from the code repository root.
 
 ```sh
-python3 plot_scores.py results/whole_final6127 plots
+python3 scripts/plot_figures.py --panel Figure_4E --data-root /path/to/plot-inputs --out results
 ```
 
-从 Seurat 对象计算评分并绘图 / To calculate scores from Seurat objects and plot them
-
-```sh
-python3 prepare_genes.py Coates mouse_msigdb_symbols.gmt Coates.tsv
-bash run.sh whole.rds macrophages.rds Coates.tsv results
-```
-
-[其他基因集 / Other gene sets](prepare_genes.py) · [参考标记基因评分 / Reference-marker scores](sensitivity_analysis/)
+[从表达数据计算评分 / Calculate scores from expression data](run.sh) · [基因集选择 / Gene sets](prepare_genes.py)

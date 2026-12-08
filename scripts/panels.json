@@ -12,10 +12,12 @@
   {
     "panel": "Figure_4B",
     "directory": "Figure_4B_细胞类型富集log2OR",
-    "kind": "panel_docs",
+    "kind": "table",
     "cellchat_panel": null,
     "title_en": "Cell-type enrichment (log2 odds ratio)",
-    "required_source_files": []
+    "required_source_files": [
+      "reanalysis_20261205/odds_ratio.tsv"
+    ]
   },
   {
     "panel": "Figure_4C",
@@ -40,18 +42,29 @@
   {
     "panel": "Figure_4E",
     "directory": "Figure_4E_巨噬细胞M1_M2评分",
-    "kind": "panel_docs",
+    "kind": "scores",
     "cellchat_panel": null,
     "title_en": "Macrophage M1/M2 scores",
-    "required_source_files": []
+    "required_source_files": [
+      "MSigDB_Coates/whole_final6127/per_cell.csv.gz",
+      "MSigDB_Coates/whole_final6127/sample_medians.tsv",
+      "MSigDB_Coates/whole_final6127/results.tsv"
+    ]
   },
   {
     "panel": "Figure_4F",
     "directory": "Figure_4F_巨噬细胞KEGG",
-    "kind": "panel_docs",
+    "kind": "table",
     "cellchat_panel": null,
     "title_en": "Macrophage KEGG enrichment",
-    "required_source_files": []
+    "required_source_files": [
+      "reanalysis_20261205/pathway_comparison_v4.tsv",
+      "reanalysis_20261205/pathway_comparison_v5.tsv"
+    ],
+    "versions": [
+      "v4",
+      "v5"
+    ]
   },
   {
     "panel": "Figure_4G",
@@ -127,18 +140,22 @@
   {
     "panel": "Figure_5G",
     "directory": "Figure_5G_GO富集",
-    "kind": "panel_docs",
+    "kind": "table",
     "cellchat_panel": null,
     "title_en": "GO enrichment",
-    "required_source_files": []
+    "required_source_files": [
+      "reanalysis_20261205/G_GO_plotted.tsv"
+    ]
   },
   {
     "panel": "Figure_5H",
     "directory": "Figure_5H_KEGG富集",
-    "kind": "panel_docs",
+    "kind": "table",
     "cellchat_panel": null,
     "title_en": "KEGG enrichment",
-    "required_source_files": []
+    "required_source_files": [
+      "reanalysis_20261205/H_KEGG_plotted.tsv"
+    ]
   },
   {
     "panel": "Figure_5I",

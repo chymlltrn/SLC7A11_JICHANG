@@ -46,18 +46,7 @@ out <- args[2]
 dir.create(out, recursive = TRUE, showWarnings = FALSE)
 write.csv(counts, file.path(out, "sample_celltype_counts.csv"), row.names = FALSE)
 write.csv(results, file.path(out, "celltype_odds.csv"), row.names = FALSE)
-p <- ggplot(results, aes("Treatment", reorder(cell_type, log2_or), fill = log2_or)) +
-  geom_tile(color = "white", linewidth = .8) + geom_text(aes(label = stars), fontface = "bold") +
-  scale_fill_gradientn(colours = c("#3899BC", "#87D6D5", "#F3F7F9", "#BF84D8", "#881DA5"),
-                       limits = c(-2, 2), breaks = c(-1, 0, 1), name = "Log2 odds ratio") +
-  scale_x_discrete(expand = c(0,0)) +
-  scale_y_discrete(position = "right", expand = c(0,0)) + coord_fixed(ratio = .33) +
-  theme_classic(base_size = 10) +
-  labs(x = NULL, y = NULL, title = "Cell type enrichment", subtitle = "SLC7A11-Ab vs IgG2b") +
-  theme(axis.text.x = element_blank(), axis.line = element_blank(), axis.ticks = element_blank(),
-        plot.title = element_text(face = "bold"), legend.title.position = "top",
-        legend.key.height = grid::unit(1, "cm"),
-        axis.text.y = element_text(colour = "black", margin = margin(l = 3)))
-ggsave(file.path(out, "celltype_odds.pdf"), p, width = 3.6, height = 5.1)
-ggsave(file.path(out, "celltype_odds.png"), p, width = 3.6, height = 5.1, dpi = 160)
+script_path <- sub("^--file=", "", grep("^--file=", commandArgs(), value = TRUE))
+source(file.path(dirname(normalizePath(script_path)), "plot_table.R"))
+plot_celltype_odds(results, out)
 writeLines(capture.output(sessionInfo()), file.path(out, "sessionInfo.txt"))

@@ -1,10 +1,11 @@
 # Figures 4D, 4G–I · 细胞通讯 / Cell communication
 
-输入为包含 RNA 计数、细胞类型和文库编号的 Seurat 对象。在仓库根目录运行。 / Supply a Seurat object with RNA counts, cell types and library IDs. Run from the repository root.
+从已有全细胞对象推断通讯网络。读取 RNA 计数、`ALLTYPE` 细胞类型和 `old.ident` 文库编号。 / To infer the networks, use RNA counts and the existing `ALLTYPE` and `old.ident` labels in the all-cell object.
 
 ```sh
+# From the repository root
 cd upstream/cellchat
-ALL=/path/to/annotated-cells.rds
+ALL=/path/to/annotated_scRNAsub_harmony.rds
 OUT=/path/to/new-cellchat-output
 export R_LIBS=/path/to/cellchat-1.6.1-library
 Rscript prepare_cellchat_expression.R "$ALL" "$OUT/prepared"

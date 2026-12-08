@@ -7,6 +7,7 @@ import json
 import re
 from pathlib import Path
 
+from plot_figures import ENTRY_POINTS
 from refresh_manifest import ROOT, TARGET, package_files
 
 
@@ -35,16 +36,21 @@ def main():
             ast.parse(content, filename=name)
     panels = json.loads((ROOT / 'scripts/panels.json').read_text(encoding='utf-8'))
     assert len(panels) == 18 and len({p['panel'] for p in panels}) == 18
-    assert {p['panel'] for p in panels if p['kind'] == 'panel_docs'} == {'Figure_4B', 'Figure_4E', 'Figure_4F', 'Figure_5G', 'Figure_5H'}
     for panel in panels:
         directory = ROOT / panel['directory']
         assert (directory / 'README.md').is_file()
-        assert panel['kind'] in {'r', 'cellchat', 'velocity', 'panel_docs'}
-        entry = ('plot_from_tables.R' if panel['kind'] == 'r' else
-                 'plot_cellchat_networks.R' if panel['kind'] == 'cellchat' else
-                 'plot_velocity_vectors.py' if panel['kind'] == 'velocity' else 'README.md')
+        entry = ENTRY_POINTS[panel['kind']]
         assert (directory / 'Code' / entry).is_file(), panel['panel']
-        assert bool(panel['required_source_files']) == (panel['kind'] != 'panel_docs')
+        inputs = [Path(name) for name in panel['required_source_files']]
+        assert inputs and len(set(inputs)) == len(inputs)
+        assert all(not path.is_absolute() and '..' not in path.parts for path in inputs)
+        if panel['kind'] == 'scores':
+            assert len({path.parent for path in inputs}) == 1
+            assert {path.name for path in inputs} == {'per_cell.csv.gz', 'sample_medians.tsv', 'results.tsv'}
+        if panel['kind'] == 'table':
+            versions = panel.get('versions', [])
+            assert len(set(versions)) == len(versions)
+            assert len(inputs) == (len(versions) if versions else 1)
     print(f'PASS: {len(files)} public files; 18 panels; code integrity and data exclusion verified.')
     print('通过：文件清单、代码哈希和面板配置检查。')
     return 0

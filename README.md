@@ -4,6 +4,8 @@
 
 [预印本 / Preprint](https://doi.org/10.21203/rs.3.rs-8946667/v1) · [单细胞 RNA-seq / Single-cell RNA-seq (GSE316623)](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE316623) · [Bulk RNA-seq (GSE316624)](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE316624)
 
+[绘图命令 / Plotting commands](RUN_GUIDE.md) · [上游分析代码 / Upstream analysis code](upstream/)
+
 | 子图 / Panel | 代码 / Code |
 |---|---|
 | Figure 4A | [4A 代码 / Code](Figure_4A_全细胞UMAP/Code/) |
@@ -24,5 +26,3 @@
 | Figure 5I | [5I 代码 / Code](Figure_5I_T细胞RNA_velocity/Code/) |
 | Supplementary Figure 5A | [S5A 代码 / Code](Supplementary_Figure_5A_细胞标记基因气泡图/Code/) |
 | Supplementary Figure 5B | [S5B 代码 / Code](Supplementary_Figure_5B_各样本细胞类型比例/Code/) |
-
-[运行指南 / Run guide](RUN_GUIDE.md) · [上游分析代码 / Upstream analysis code](upstream/)

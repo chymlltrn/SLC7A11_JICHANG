@@ -1,7 +1,13 @@
 # Figure 4D
 
-基于六文库注释 Seurat 对象计算两组 CellChat 通路信息流。 / Calculate pathway information flow for the two groups from the six-library annotated Seurat object.
+使用汇总的 CellChat 网络比较两组的通路信息流。 / Compare pathway information flow between groups using aggregated CellChat networks.
+
+[绘图脚本 / Plotting script](plot_cellchat_networks.R)
+
+输入文件 / Input files · `aggregate_networks_NO_SINGLE_CELL_EXPRESSION.rds`
+
+从代码库根目录运行。 / Run from the code repository root.
 
 ```sh
-CELLCHAT1_LIB=/path/to/CellChat_1.6.1_library CELLCHAT2_LIB=/path/to/CellChat_2.1.2_library bash run_fig4d.sh annotated.rds results
+python3 scripts/plot_figures.py --panel Figure_4D --data-root /path/to/plot-inputs --out results
 ```
